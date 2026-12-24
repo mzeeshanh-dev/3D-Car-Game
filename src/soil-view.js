@@ -8,7 +8,7 @@ export class SoilView{
   constructor(u){
     const texture=new T.DataTexture(new Uint8Array(SOIL_SIZE*SOIL_SIZE*4),SOIL_SIZE,SOIL_SIZE)
     texture.magFilter=texture.minFilter=T.LinearFilter
-    texture.name='Sottobosco / relief and ambient contact'
+    texture.name='Jhaari / relief and ambient contact'
     this.texture=texture
     this.frame=new T.Vector4()
     u.soilMap={value:texture}

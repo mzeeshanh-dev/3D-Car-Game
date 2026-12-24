@@ -138,7 +138,7 @@ async function inspect(input){
     p.on('pageerror',m=>{console.warn(m);errors.push(String(m))})
     await p.goto((process.env.HOST||'http://127.0.0.1:5183')+'/?test=1')
     await p.waitForFunction(()=>window.ready,{},{timeout:65000})
-    assert(await p.evaluate(()=>game.scene.children.some(o=>o.name==='I ponti')),'Bridge kit missing from scene')
+    assert(await p.evaluate(()=>game.scene.children.some(o=>o.name==='Bridges')),'Bridge kit missing from scene')
     // Inspection-only orbit for examining arches and bearings from the lake.
     // The in-game camera is confined to the road for ordinary photo mode.
     if(input.some(token=>+token.split(',')[4]>20)){

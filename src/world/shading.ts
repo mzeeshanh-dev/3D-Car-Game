@@ -41,7 +41,7 @@ float iceMask(float d,float l){
 }
 vec3 landBelow(vec3 v){
 #ifdef W_SAND
-  vec3 c=vec3(.70,.505,.335);
+  vec3 c=vec3(.60,.55,.47);
 #elif defined(W_SNOW)
   vec3 c=vec3(.80,.85,.90);
 #elif defined(W_WOOD)
@@ -59,13 +59,13 @@ vec3 landBelow(vec3 v){
 export const groundTint=kind==='sand'?/*glsl*/`
   {
     float ripple=.5+.5*sin(P.x*3.1+P.z*2.3+7.*large.r+3.*seam.g);
-    vec3 dune=mix(vec3(.655,.43,.262),vec3(.80,.585,.385),sat(.35+large.b*.7+.3*detail));
+    vec3 dune=mix(vec3(.505,.462,.392),vec3(.685,.632,.54),sat(.35+large.b*.7+.3*detail));
     dune*=.955+.07*ripple*(1.-smoothstep(12.,46.,dist))+fine*.17;
-    dune=mix(dune,vec3(.55,.365,.235),smoothstep(.6,.86,large.g*.6+flint.a*.45)*.5);
+    dune=mix(dune,vec3(.41,.385,.335),smoothstep(.6,.86,large.g*.6+flint.a*.45)*.5);
     float bed=sin(P.y*1.27+2.6*large.a+1.3*stone.a)*.5+.5;
     float thin=sin(P.y*4.9+3.7*large.r)*.5+.5;
-    vec3 cliff=mix(vec3(.45,.205,.12),vec3(.735,.415,.245),bed);
-    cliff=mix(cliff,vec3(.80,.60,.43),smoothstep(.86,.97,thin)*.55);
+    vec3 cliff=mix(vec3(.285,.25,.215),vec3(.475,.42,.355),bed);
+    cliff=mix(cliff,vec3(.60,.56,.49),smoothstep(.86,.97,thin)*.55);
     cliff*=.6+.72*stone.b+.45*detail+.3*fine-.34*ravine;
     float steep=1.-smoothstep(.62,.87,n.y+.12*(stone.a-.5));
     col=mix(dune,cliff,steep);
@@ -96,9 +96,9 @@ export const groundTint=kind==='sand'?/*glsl*/`
   }
 `:''
 export const farTint=kind==='sand'?/*glsl*/`
-  { vec3 dune=mix(vec3(.66,.44,.27),vec3(.79,.57,.37),field.r);
+  { vec3 dune=mix(vec3(.51,.467,.396),vec3(.675,.622,.532),field.r);
     float bed=sin(p.y*1.27+2.6*field.b)*.5+.5;
-    vec3 cliff=mix(vec3(.45,.205,.12),vec3(.735,.415,.245),bed)*(.6+.8*fold.b);
+    vec3 cliff=mix(vec3(.285,.25,.215),vec3(.475,.42,.355),bed)*(.6+.8*fold.b);
     cover=mix(dune,cliff,1.-smoothstep(.62,.87,n.y)); }
 `:kind==='plain'?/*glsl*/`
   { float cell=floor(p.x*.0062+field.a*.12)+7.*floor(p.z*.0048);
@@ -110,7 +110,7 @@ export const farTint=kind==='sand'?/*glsl*/`
 `:''
 // After the upstream asphalt colour, before its lane paint.
 export const roadTint=kind==='sand'?/*glsl*/`
-  base=mix(base*1.13,vec3(.62,.44,.295)*(.9+.3*rock.b),sat(shoulder*.85+smoothstep(.62,.86,shape.x*.7+top.r*.45)*.55*(1.-wear*.6)));
+  base=mix(base*1.13,vec3(.53,.485,.41)*(.9+.3*rock.b),sat(shoulder*.85+smoothstep(.62,.86,shape.x*.7+top.r*.45)*.55*(1.-wear*.6)));
 `:kind==='snow'?/*glsl*/`
   {
     float rut=1.-smoothstep(.28,.72,abs(mid-1.9+.12*grain));

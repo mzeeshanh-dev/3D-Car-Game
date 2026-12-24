@@ -11,16 +11,17 @@ import {prepareCalipers,attachCalipers} from './calipers.js'
 import {attachRolling,rollingVertex,rollingFragment} from './rolling.js'
 import {selectRims} from './rim.js'
 import {attachCabin,glazing} from './glazing.js'
+import {attachBike,bikeFinish,bikeVertex,readBike} from './vehicles/bike.ts'
 
 export const lineup = [
-  {name:'Corsa 6S', year:'2025', type:'Twin-turbo flat six', power:518, weight:1510, speed:305, grip:1.08, edge:.994, tint:0},
-  {name:'Falco R', year:'2026', type:'Naturally aspirated V10', power:702, weight:1430, speed:335, grip:1.16, edge:1.04, tint:1},
-  {name:'Strale 82', year:'1982', type:'Turbocharged V6', power:362, weight:1150, speed:278, grip:.98, edge:.955, tint:3},
+  {name:'Shaheen 6S', year:'2025', type:'Twin-turbo flat six', power:518, weight:1510, speed:305, grip:1.08, edge:.994, tint:0},
+  {name:'Baaz R', year:'2026', type:'Naturally aspirated V10', power:702, weight:1430, speed:335, grip:1.16, edge:1.04, tint:1},
+  {name:'Teer 82', year:'1982', type:'Turbocharged V6', power:362, weight:1150, speed:278, grip:.98, edge:.955, tint:3},
   ...added.map(v=>v.info)
 ]
 export const colours=[
-  ['Titanium','#626a76'],['Vermilion','#ab1e0a'],['Giallo','#f2a218'],['Alpine','#0e5148'],
-  ['Porcelain','#d6d3cc'],['Midnight','#15191f'],['Riviera','#184e8a'],['Barolo','#6f1223'],
+  ['Titanium','#626a76'],['Anaar Red','#ab1e0a'],['Sarson Yellow','#f2a218'],['Juniper','#0e5148'],
+  ['K2 White','#d6d3cc'],['Kohl Black','#15191f'],['Attabad Blue','#184e8a'],['Jamun','#6f1223'],
 ]
 export function paint(p){
   const rgb=typeof p==='string'?p:colours[p][1]
@@ -55,7 +56,7 @@ export async function vehicleData(id,lite=false){
   }
   const variant=id
   const label=localVehicles[id-3]??byModel(id)?.info.name??lineup[id]?.name
-  return prepareCalipers({id:donorOf(id),tall:byModel(id)?Math.max(0,byModel(id).hull.cowl-.951):0,variant,label,lite,offset,radius,frontRadius,rear,front,tail,body:group(),wheel:group()})
+  return prepareCalipers({id:donorOf(id),tall:byModel(id)?Math.max(0,byModel(id).hull.cowl-.951):0,bike:byModel(id)?.bike,variant,label,lite,offset,radius,frontRadius,rear,front,tail,body:group(),wheel:group()})
 }
 const vertexShader=/*glsl*/`
 varying vec3 vLocal,vWorld,vNormal,vFace;
@@ -65,14 +66,19 @@ attribute vec2 finish;
 uniform vec3 playerDir,playerPos;
 #endif
 ${rollingVertex}
+${bikeVertex}
 void main(){
   vLocal=position;
   vFace=normal;
-  vNormal=mat3(modelMatrix)*normal;
-  vWorld=(modelMatrix*vec4(position,1.)).xyz;
+  vec3 bodyPoint=position,bodyNormal=normal;
+  #ifdef BIKE
+    bikePose(bodyPoint,bodyNormal);
+  #endif
+  vNormal=mat3(modelMatrix)*bodyNormal;
+  vWorld=(modelMatrix*vec4(bodyPoint,1.)).xyz;
   wheelFrame(vWorld);
   vFinish=finish*vec2(1.,1./255.);
-  gl_Position=projectionMatrix*(modelViewMatrix*vec4(position,1.));
+  gl_Position=projectionMatrix*(modelViewMatrix*vec4(bodyPoint,1.));
 }`
 const fragmentShader=/*glsl*/`
 ${liveryShader}
@@ -93,6 +99,7 @@ varying vec3 vLocal,vWorld,vNormal,vFace;
 varying vec2 vFinish;
 ${rollingFragment}
 ${glazing}
+${bikeFinish}
 float pow5(float t){float q=t*t;return q*q*t;}
 vec3 finishColor(int m){
   if(m==0)return paintRGB;
@@ -106,7 +113,7 @@ vec3 finishColor(int m){
   if(m==8 || m==9)return vec3(.54,.014,.028);
   if(m==10)return vLocal.z< -1.38&&wheelFinish.w<2.5?vec3(.143,.174,.198):vec3(.74,.81,.94);
   if(m==11)return vec3(.91,.891,.813);
-  if(m==12)return vec3(.02,.197,.54);
+  if(m==12)return vec3(.91,.891,.813);
   if(m==13)return vec3(.95,.634,.038);
   if(m==14)return vec3(.053,.056,.064);
   if(m==15)return vWheel.x>=0.&&coachFinish.z>.5?forgedRim(coachFinish.z):vec3(.126,.14,.164);
@@ -123,6 +130,9 @@ void main(){
   if(dot(N,V)<0.)N*=-1.;
   float occ=vFinish.y;
   int m=int(vFinish.x+.5);
+  #ifdef BIKE
+    m=bikeTag(m);
+  #endif
   vec3 base=finishColor(m);
   #ifdef LITE
     // The light forging uses a single strip across the spoke instead
@@ -137,7 +147,7 @@ void main(){
   float metal=float(m==4||m==5||m==15||m==17);
 #ifndef LITE
   if(vWheel.x>=0.){
-    // Keep an anodised finish on the Strale spokes and Falco centre lock.
+    // Keep an anodised finish on the Teer spokes and Baaz centre lock.
     // A selected wheel colour also tints the machined flats between the
     // boss and the turned lip, leaving the hardware in its native finish.
     if(m==13||m==16)metal=.59;
@@ -251,7 +261,11 @@ void main(){
 #ifndef LITE
   // Only the four bonded window groups. The headlight lenses and
   // reversing camera use the same material tag beyond these limits.
+  #ifdef BIKE
+  bool windowPane=false;
+  #else
   bool windowPane=m==1&&vLocal.y>.73&&vLocal.z> -1.32&&vLocal.z<1.69;
+  #endif
   float transmission=1.;
   if(windowPane){
     // Measure against the side rail in rest space. Denting the glass
@@ -402,7 +416,7 @@ export class Motor extends T.Group{
     }
     this.updateRolling=attachRolling(this)
     this.material=new T.ShaderMaterial({vertexShader,fragmentShader:lib+fragmentShader,uniforms,
-      side:T.DoubleSide,defines:data.lite?{LITE:1}:{}})
+      side:T.DoubleSide,defines:{...(data.lite?{LITE:1}:{}),...(data.bike?{BIKE:1}:{})}})
     this.shell=new T.Mesh(data.body,this.material)
     this.shell.name=data.label??lineup[data.id].name
     this.add(this.shell)
@@ -416,13 +430,15 @@ export class Motor extends T.Group{
       obj.userData.hubShift=0
       obj.scale.set(s,r/data.radius,s*r/data.radius)
       if(data.lite)obj.rotation.order='YXZ'
-      else setupArm(obj)
+      else if(!data.bike)setupArm(obj)
+      else obj.rotation.order='YXZ'
       this.rims.push(obj)
       this.add(obj)
     }
+    if(data.bike)this.updateBike=attachBike(this,data.bike)
     this.updateCalipers=attachCalipers(this)
     this.updateAero=attachAero(this,sharedLayout)
-    this.updateFlex=attachFlex(this)
+    if(!data.bike)this.updateFlex=attachFlex(this)
   }
   setPaint(tint){this.params.paintRGB.value.copy(paint(tint));this.partnerTint=undefined}
   setDesign(order){
@@ -440,6 +456,7 @@ export class Motor extends T.Group{
     }
     if(this.data.lite||t.remote)this.params.coachFinish.value.set(design[0],design[1],design[2],this.data.id)
     selectRims(this)
+    readBike(this,t)
     // Competitors have real axle speeds and suspension, unlike the
     // kinematic village traffic. Beyond the timing line race.js keeps
     // distance moving but stops advancing their wheel phase.
@@ -468,7 +485,8 @@ export class Motor extends T.Group{
     this.updateCalipers?.()
     this.updateFlex?.(ride)
     this.updateCabin?.(steer,pitch,roll)
-    this.shell.rotation.set(pitch,0,roll)
+    this.updateBike?.(steer)
+    this.shell.rotation.set(pitch,0,this.data.bike?0:roll)
     this.shell.position.y=heave
     this.params.brake.value=brake
     this.params.lamps.value=light

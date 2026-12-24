@@ -10,17 +10,17 @@ const probe=fileURLToPath(new URL('./helpers/world-probe.mjs',import.meta.url))
 const run=promisify(execFile)
 const reports=Object.fromEntries(await Promise.all(worlds.map(async w=>{
   // A world is fixed for the life of a page, so each one gets a process.
-  const {stdout}=await run(process.execPath,[probe],{env:{...process.env,MERIDIAN_WORLD:w.id},maxBuffer:1e7})
+  const {stdout}=await run(process.execPath,[probe],{env:{...process.env,SHAHRAH_WORLD:w.id},maxBuffer:1e7})
   return [w.id,JSON.parse(stdout.trim().split('\n').at(-1))]
 })))
 
 test('The registry holds six valid environments and falls back to the original',()=>{
   assert.equal(worlds.length,6)
   assert.equal(new Set(worlds.map(w=>w.id)).size,6)
-  assert.equal(worldById('nonsense').id,'passo')
+  assert.equal(worldById('nonsense').id,'karakoram')
   for(const w of worlds){
     assert.equal(w.length%w.stage,0);assert.equal(w.sections.length,w.length/w.stage)
-    for(const [a,b] of [...w.tunnels,...w.bridges,...w.towns])assert.ok(a<b&&a>=0&&b<=w.length&&a%8===0&&b%8===0||w.id==='passo'||a%4===0,w.id+' '+a)
+    for(const [a,b] of [...w.tunnels,...w.bridges,...w.towns])assert.ok(a<b&&a>=0&&b<=w.length&&a%8===0&&b%8===0||w.id==='karakoram'||a%4===0,w.id+' '+a)
     assert.ok(weatherPresets[w.weather]&&w.time in timePresets)
     for(const list of [w.tunnels,w.bridges])for(const [a,b] of list)for(const [c,d] of list)assert.ok(a===c||b<c||d<a)
   }
@@ -41,8 +41,8 @@ for(const w of worlds){
   test(w.name+': the race field makes progress without leaving the lanes',()=>{
     assert.equal(r.race.field,6);assert.ok(r.race.slowest>1200,JSON.stringify(r.race));assert.ok(r.race.wide<4.3+w.extra)
   })
-  if(w.id!=='passo')test(w.name+': landmarks stand on land, clear of the road',()=>{
-    assert.ok(r.marks.count>40);assert.equal(r.marks.onRoad,0);assert.equal(r.marks.overlap,0);assert.ok(r.marks.same)
+  test(w.name+': landmarks stand on land, clear of the road',()=>{
+    assert.ok(r.marks.count>40,r.marks.count);assert.equal(r.marks.onRoad,0);assert.equal(r.marks.overlap,0);assert.ok(r.marks.same)
   })
 }
 test('Snow is far slipperier than asphalt, and leaving the road costs grip and speed',()=>{

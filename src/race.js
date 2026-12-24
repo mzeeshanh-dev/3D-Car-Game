@@ -9,23 +9,23 @@ import {world,original} from './world/active.ts'
 const {abs,cos,sin,max,min,sign,sqrt}=Math
 const EDGE=2.87+max(-.2,EXTRA)*.82
 export const difficultyNames=['Club','Pro']
-const passoGrid=[
-  {name:'G. Serra',carId:1,tint:1},
-  {name:'L. Riva',carId:0,tint:4},
-  {name:'N. Bellini',carId:2,tint:3},
-  {name:'M. Gallo',carId:1,tint:2},
-  {name:'A. Costa',carId:0,tint:6}
+const karakoramGrid=[
+  {name:'G. Baig',carId:1,tint:1},
+  {name:'L. Karim',carId:0,tint:4},
+  {name:'N. Hunzai',carId:2,tint:3},
+  {name:'M. Afridi',carId:1,tint:2},
+  {name:'A. Yousafzai',carId:0,tint:6}
 ]
 // Elsewhere the entry list suits the surface.
 const loose=[
-  {name:'K. Aalto',carId:4,tint:6},{name:'S. Lind',carId:6,tint:3},
-  {name:'I. Moreau',carId:4,tint:1},{name:'T. Okafor',carId:0,tint:4},{name:'P. Reyes',carId:6,tint:2}
+  {name:'K. Shigri',carId:4,tint:6},{name:'S. Mehsud',carId:6,tint:3},
+  {name:'I. Durrani',carId:4,tint:1},{name:'T. Khattak',carId:0,tint:4},{name:'P. Baloch',carId:6,tint:2}
 ]
 const open=[
-  {name:'K. Aalto',carId:3,tint:1},{name:'S. Lind',carId:1,tint:2},
-  {name:'I. Moreau',carId:5,tint:5},{name:'T. Okafor',carId:0,tint:4},{name:'P. Reyes',carId:3,tint:0}
+  {name:'K. Shigri',carId:3,tint:1},{name:'S. Mehsud',carId:1,tint:2},
+  {name:'I. Durrani',carId:5,tint:5},{name:'T. Khattak',carId:0,tint:4},{name:'P. Baloch',carId:3,tint:0}
 ]
-export const raceGrid=original?passoGrid:['sand','snow','wood'].includes(world.ground)?loose:open
+export const raceGrid=original?karakoramGrid:['sand','snow','wood'].includes(world.ground)?loose:open
 
 // Reaction time in s, throttle limit, cornering and braking acceleration
 // in m/s², terminal speed in m/s. Pace depends only on the driver, road,

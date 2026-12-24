@@ -1,6 +1,6 @@
 // Conform the first short film with one replacement camera, preserving the
 // original RGB takes and never overwriting the first release. Capture the
-// new 16-sample 'cambio' in a fresh reel before running this command.
+// new 16-sample 'shift' in a fresh reel before running this command.
 import {existsSync,readFileSync,writeFileSync,linkSync,statSync,copyFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
@@ -10,7 +10,7 @@ import {directory,take,takeFile,takes} from './film-common.mjs'
 const base=directory(process.argv[2]||'take1')
 const out=directory(process.argv[3]||'take2')
 assert.notEqual(base,out)
-const cue=shots.find(s=>s.name==='cambio')
+const cue=shots.find(s=>s.name==='shift')
 const original=takes(base)
 const prior=original[cue.index]
 const newCabin=take(out,cue)

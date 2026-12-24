@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {highland} from './crinale.js'
+import {highland} from './batura.js'
 import {alpineSurface} from './alpine.js'
 import {streamFrag,ripple} from './creek-shaders.js'
 import {common} from './light.js'
 import {soilGLSL} from './soil-view.js'
-import {forestGLSL} from './bosco.js'
+import {forestGLSL} from './woodland.js'
 import {groundTint,roadTint} from './world/shading.ts'
 
 const worldVertex=ripple+/*glsl*/`
@@ -48,6 +48,9 @@ uniform vec4 crashLight;
 vec3 localLight(vec3 w,vec3 p,vec3 axis,float brake,float lamps,float grain,vec4 bulbs,out float ao){
   vec3 delta=w-p;
   vec2 q=vec2(dot(delta.xz,vec2(-axis.z,axis.x)),dot(delta.xz,axis.xz));
+  // A trace of height in the heading marks two wheels: a slim shadow, one lamp.
+  float slim=step(.0005,axis.y);
+  vec2 full=q;q*=1.+slim*vec2(2.4,.95);
   float d=abs(q.x);
   float mask=1.-smoothstep(.73,1.5,length(max(abs(q)-vec2(.12,1.25),vec2(0))));
   float blob=(1.-smoothstep(.52,1.26,d))*(1.-smoothstep(1.43,2.52,abs(q.y)));
@@ -60,7 +63,8 @@ vec3 localLight(vec3 w,vec3 p,vec3 axis,float brake,float lamps,float grain,vec4
   float roof=(1.-smoothstep(.587,1.212,top.x))*(1.-smoothstep(.826,1.992,top.y));
   float flanks=(1.-smoothstep(.79,1.321,belt.x))*(1.-smoothstep(1.563,2.445,belt.y));
   ao*=1.-.507*(1.-under)*(1.-rainCloud)*max(roof,flanks);
-  float rr=d-.724+grain*.08;
+  q=full;d=abs(q.x);
+  float rr=d-.724*(1.-slim)+grain*.08;
   float fall=exp(-abs(q.y+2.25)*1.46);
   float streak=exp(-abs(q.y+2.644)*.596-rr*rr*23.42);
   vec3 tail=vec3(1.,.049,.021)*(fall*exp(-rr*rr*4.)+.39*streak)*(.187+.591*brake);
@@ -300,7 +304,7 @@ void main(){
   float alpine=highPass(P);
   if(passId>.5){
 #ifdef W_SAND
-    vec3 hill=mix(vec3(.60,.31,.18),vec3(.73,.51,.32),smoothstep(.6,.88,n.y));
+    vec3 hill=mix(vec3(.36,.315,.27),vec3(.61,.56,.475),smoothstep(.6,.88,n.y));
 #elif defined(W_COAST)
     vec3 hill=mix(vec3(.62,.59,.52),vec3(.34,.35,.15),smoothstep(.45,.88,n.y));
 #else

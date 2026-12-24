@@ -6,32 +6,32 @@ import path from 'node:path'
 import {spawnSync} from 'node:child_process'
 import * as T from 'three'
 import {LightRig,common,makeSky} from '../src/light.js'
-import {crinaleMaterial} from '../src/crinale.js'
+import {baturaMaterial} from '../src/batura.js'
 import {habitatData} from '../src/nature.js'
-import {Riva} from '../src/riva.js'
+import {Satpara} from '../src/satpara.js'
 import {cockpitShaders} from '../src/cockpit.js'
 import {meadowMaterial} from '../src/meadow.js'
-import {argineMaterial} from '../src/argine.js'
+import {leveeMaterial} from '../src/levee.js'
 import {plantMaterials} from '../src/vegetation.js'
 import {surfaceMaterials} from '../src/surface.js'
 import {Motor,vehicleData} from '../src/motor.js'
-import {loadObservatory} from '../src/osservatorio.js'
-import {loadTiming} from '../src/cronometro.js'
+import {loadObservatory} from '../src/deosai.js'
+import {loadTiming} from '../src/timegate.js'
 import {PanelDamage} from '../src/damage.js'
 import {Optics} from '../src/optics.js'
 import {Rival} from '../src/rival.js'
-import {loadForte} from '../src/forte.js'
-import {loadCascata} from '../src/cascata.js'
+import {loadShigar} from '../src/shigar.js'
+import {loadNaltar} from '../src/naltar.js'
 import {loadSprigs} from '../src/sprigs.js'
 import {loadIvy} from '../src/ivy.js'
-import {loadSottobosco} from '../src/sottobosco.js'
+import {loadJhaari} from '../src/jhaari.js'
 import {loadWings} from '../src/wings.js'
-import {loadPorto} from '../src/porto.js'
-import {loadStella} from '../src/stella.js'
+import {loadBorith} from '../src/borith.js'
+import {loadShangrila} from '../src/shangrila.js'
 import {loadBasin} from '../src/basin.js'
 import {loadLampGlass} from '../src/lamp-glass.js'
 import {loadTunnels} from '../src/tunnels.js'
-import {loadFunivia} from '../src/funivia.js'
+import {loadMalamjabba} from '../src/malamjabba.js'
 import {loadBridges} from '../src/bridges.js'
 import {loadVillages} from '../src/villages.js'
 import {Leaves} from '../src/leaves.js'
@@ -111,9 +111,9 @@ u.crashLight={value:new T.Vector4()}
 for(const [name,mat] of Object.entries({...plantMaterials(u),...surfaceMaterials(u)}))await verify(name,mat)
 await verify('sky',makeSky(u).material)
 await verify('meadow',meadowMaterial(u))
-await verify('argine',argineMaterial(u))
-await verify('crinale',crinaleMaterial(u))
-await group('riva',new Riva(await habitatData(),u).root)
+await verify('levee',leveeMaterial(u))
+await verify('batura',baturaMaterial(u))
+await group('satpara',new Satpara(await habitatData(),u).root)
 for(const [part,glsl] of Object.entries(cockpitShaders))await verify('cabin-'+part,new T.ShaderMaterial(glsl))
 const optics=new Optics({},u)
 for(const [i,p] of optics.passes.entries())await verify('post'+i,p.material)
@@ -135,7 +135,7 @@ new Rainfall(scene,u)
 new Leaves(scene,u)
 new CrashFX(scene,u)
 await group('effects',scene)
-for(const load of [loadLampGlass,loadSottobosco,loadTiming,loadObservatory,loadCascata,loadSprigs,loadIvy,loadPorto,loadWings,loadForte,loadStella,loadBasin,loadTunnels,loadFunivia,loadBridges,loadVillages]){
+for(const load of [loadLampGlass,loadJhaari,loadTiming,loadObservatory,loadNaltar,loadSprigs,loadIvy,loadBorith,loadWings,loadShigar,loadShangrila,loadBasin,loadTunnels,loadMalamjabba,loadBridges,loadVillages]){
   const o=await load(u)
   if(load===loadVillages)o.update(2280)
   await group(load.name,o.root)

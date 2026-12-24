@@ -79,7 +79,7 @@ export class Chart{
       const rear=roadPoint(d,l+depth*sign(l))
       this.structures.push({d,a:front,b:rear,width})
     }
-    const lift=game.funivia
+    const lift=game.malamjabba
     if(lift?.run){
       this.lift=new Path2D()
       this.liftStations=[]

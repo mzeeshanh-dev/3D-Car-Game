@@ -152,6 +152,10 @@ function plan(s){
       // Stay predictable, but leave more room to a faster touring driver.
       lane=max(lane,2.392)
     }
+    if(s.time<s.hornUntil&&direction===1&&dp<0&&dp>-75&&dx<3.12){
+      if(world.lanes>1){if(abs(t.l-s.l)<2.4)changeLane(s,t,direction)}
+      else{lane=max(lane,2.62);target=min(target,max(13.5,t.desired-3.4))}
+    }
     if(world.lanes<2&&s.passing&&s.autopilot&&direction===1&&t.d<=s.passing.d&&t.d>s.d-12){
       // A yielding driver takes the outside of the lane and eases off.
       target=min(target,max(15.42,t.speed-1.11))
@@ -227,7 +231,8 @@ export function cruiseControls(s,dt){
   }
   s.cruiseLane=damp(s.cruiseLane,s.cruiseSlot?5.87:s.passing?-1.881:1.886,2.27,dt)
   const deficit=s.cruiseTarget-s.vel
-  const correction=clamp((s.cruiseLane-s.l)*.466-s.lat*.108,-.963,.963)
+  const bike=!!setup[s.carId].bike,pull=bike?.17:.466,hold=bike?.21:.108
+  const correction=clamp((s.cruiseLane-s.l)*pull-s.lat*hold,-.963,.963)
   // A stationary obstacle needs a true stop while the passing lane is busy.
   if(s.cruiseTarget<.38&&s.vel<.85)return {turn:correction,throttle:0,brake:.32,hand:0}
   return {turn:correction,throttle:clamp(.24+deficit*.361,0,1),brake:clamp(-deficit*.178,0,.436),hand:0}

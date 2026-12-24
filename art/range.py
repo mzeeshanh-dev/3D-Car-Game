@@ -62,7 +62,7 @@ peaks=np.array([
 ])
 @njit()
 def terrain(t,z):
-    # Domain distortion at several scales. The leading spurs form sharp aretes.
+    # Domain distortion at several scales. The leading spurs form sharp skypeaks.
     x=cos(t)*z+1.586;y=sin(t)*z+3.377
     a=t+.018*f(x*14.1+119,y*14,6,.45)+.006*f(x*55,y*55,4,.465)
     b=z+.024*f(x*10.4,y*10.4+38,6,.485)
@@ -223,7 +223,7 @@ def main():
     rgb=shade(field,b,c)
     out=project(field,rgb,w,768*scale)
     image=Image.fromarray(out).resize((8192,768),Image.Resampling.LANCZOS)
-    image.save(OUT/'aretes.webp',quality=96,method=5)
+    image.save(OUT/'skypeaks.webp',quality=96,method=5)
     image.crop((2850,80,4800,710)).save(ROOT/'temp'/'range.png')
     print('Done')
 if __name__=='__main__':main()

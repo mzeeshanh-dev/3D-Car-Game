@@ -1,4 +1,4 @@
-"""Meridian landmark kit: one GLB per environment, built entirely from code.
+"""Shahrah landmark kit: one GLB per environment, built entirely from code.
 
     python art/landmarks.py                    (with the bpy module), or
     blender -b --factory-startup --python art/landmarks.py
@@ -367,15 +367,192 @@ def hut():
     for z in (8,12):k.tube([(-1,-6,z),(1.8,-3.6,3.7)],.015,steel,3,cap=False)
     k.box(-1,-6,16,.22,.22,.3,(1,.12,.05),0,.1,1.);return k
 
+# ---------------------------------------------------------------- Pakistan
+green=(.015,.16,.07);cream=(.74,.68,.55);mud=(.46,.35,.24);turq=(.03,.36,.38);brick=(.45,.16,.075);gold=(.62,.42,.08);timber=(.17,.09,.045)
+truck=[(.65,.04,.03),(.80,.42,.02),(.02,.28,.42),(.03,.33,.10),(.55,.05,.28),(.75,.66,.08)]
+def dome(k,x,y,z,r,c,n=16,gloss=.3,tip=True):
+    """Slightly bulbous dome with a finial."""
+    q=[(.94,0),(1.03,.18),(1.02,.42),(.88,.72),(.62,.98),(.30,1.16),(.05,1.30)]
+    k.tube([(x,y,z+h*r) for _,h in q],[a*r for a,_ in q],c,n,gloss)
+    if tip:k.tube([(x,y,z+1.26*r),(x,y,z+1.72*r)],[.05*r,.015*r],gold,6,.8);k.tube([(x,y,z+1.42*r),(x,y,z+1.5*r)],.075*r,gold,8,.8)
+def arch(k,side,x,y,z,w,h,c,glow=0.):
+    """Pointed arch panel on the wall facing the road (x-) or its side walls."""
+    pts=[(-.5,0),(.5,0),(.5,.58),(.36,.80),(0,1.),(-.36,.80),(-.5,.58)]
+    if side=='x-':f=[(x,y-u*w,z+v*h) for u,v in pts]
+    elif side=='y-':f=[(x+u*w,y,z+v*h) for u,v in pts]
+    else:f=[(x-u*w,y,z+v*h) for u,v in pts]
+    k.face(f,c,.3,glow)
+def minaret(k,x,y,h,r,c,band):
+    k.tube([(x,y,-3),(x,y,h*.62)],[r*1.12,r],c,10,.15)
+    k.tube([(x,y,h*.62),(x,y,h*.62+.18),(x,y,h*.62+.4)],[r*1.5,r*1.7,r*1.7],band,12,.2)
+    k.tube([(x,y,h*.62+.4),(x,y,h*.88)],[r*.8,r*.75],c,10,.15)
+    k.tube([(x,y,h*.88),(x,y,h*.88+.2)],r*1.15,band,12,.2);dome(k,x,y,h*.88+.2,r*.9,band,10)
+def mosque(name,c,band,d):
+    k=Kit(name)
+    k.box(2.5,0,-3,9,14,7.6,c,0,.1);k.box(2.5,0,4.6,9.4,14.4,.35,band,0,.25)
+    for i in range(15):k.box(-2.1,-6.7+i*.957,4.95,.22,.42,.5,c)
+    dome(k,3,0,5.0,3.1,d)
+    for y in (-4.8,4.8):dome(k,3,y,4.9,1.5,d,12)
+    # Tall centre portal, two side arches, then the walls to each side.
+    k.box(-2.4,0,-3,.9,5,8.8,c,0,.1);k.box(-2.4,0,5.8,1.1,5.3,.3,band)
+    arch(k,'x-',-2.87,0,0,3.4,4.9,band);arch(k,'x-',-2.89,0,0,2.7,4.2,(.05,.07,.08),.7)
+    for y in (-4.7,4.7):arch(k,'x-',-2.02,y,.3,2.5,3.5,band);arch(k,'x-',-2.04,y,.4,1.9,2.9,(.05,.07,.08),.7)
+    for s in (-1,1):
+        for x in (.2,3.4,5.9):arch(k,'y-' if s<0 else 'y+',x,s*7.02,.6,1.5,2.8,band);arch(k,'y-' if s<0 else 'y+',x,s*7.04,.7,1.1,2.3,(.05,.07,.08),.7)
+        minaret(k,-2,s*7.6,15.5,.62,c,band)
+    k.box(-5.4,0,-2,6,16,2.12,[v*.8 for v in c]);
+    for y in (-8,8):k.box(-5.4,y,.1,6,.16,.7,c)
+    return k
+def faisal():
+    """Eight sloping concrete planes like a desert tent, four pencil minarets."""
+    k=Kit('faisal');c=(.78,.78,.76);n=26
+    k.box(0,0,-6,74,74,7,(.60,.60,.58));k.box(-44,0,-6,24,60,5.2,(.55,.55,.53))
+    top=30.
+    for q in range(4):
+        a=q*pi/2;ca,sa=cos(a),sin(a);R=lambda x,y,z:(x*ca-y*sa,x*sa+y*ca,z)
+        P=[(-n,-n,1),(n,-n,1)]
+        # Two folded planes per side, meeting on a raised ridge.
+        for f in ([(-n,-n,1.),(0,-n*.70,9),(0,0,top)],[(0,-n*.70,9),(n,-n,1.),(0,0,top)]):k.face([R(*v) for v in f],c,.2)
+        k.face([R(-n,-n,1.02),R(0,-n*.70,1.02),R(0,-n*.70,9)],(.06,.12,.17),.9,.85);k.face([R(0,-n*.70,1.02),R(n,-n,1.02),R(0,-n*.70,9)],(.06,.12,.17),.9,.85)
+        x,y=R(-n-5,-n-5,0)[:2];k.tube([(x,y,-5),(x,y,58),(x,y,76)],[1.75,1.55,.12],c,8,.2);k.tube([(x,y,50),(x,y,50.6)],2.2,c,8,.2);k.tube([(x,y,74),(x,y,80)],[.16,.05],gold,6,.8)
+    k.tube([(0,0,top-1),(0,0,top+5)],[.22,.08],gold,8,.8);return k
+def fort():
+    """Baltit style: battered stone base, white upper floors, timber bands and balconies."""
+    k=Kit('fort');st=(.43,.36,.28);wh=(.76,.73,.66)
+    k.box(0,0,-7,17,24,11,st,taper=.93);k.box(.6,0,4,14,20.5,3.7,wh,taper=.985);k.box(1.6,-2.5,7.7,10.5,13,3.4,wh,taper=.985)
+    for z,w,d,x,y in ((3.8,15.9,22.4,0,0),(5.6,14.2,20.7,.6,0),(7.55,14.5,21.,.6,0),(9.3,10.7,13.2,1.6,-2.5),(11.,11.2,13.7,1.6,-2.5)):k.box(x,y,z,w,d,.24,timber)
+    for y in (-7,-2.4,2.4,7):
+        k.box(-7.4,y,4.5,1.9,2.5,.2,timber)
+        for u in (-1.05,0,1.05):k.box(-8.2,y+u,4.7,.12,.12,2.05,timber)
+        k.box(-8.2,y,4.7,.1,2.4,.75,(.30,.16,.08));k.box(-7.5,y,6.75,2.2,2.8,.16,timber);k.window('x-',-6.42,y,5.75,1.2,1.3,timber)
+    for y in (-6.5,-2.5,1.5):k.window('x-',-3.6,y,9.6,1.1,1.2,timber)
+    for s in (-1,1):
+        for x in (-3,1,5):k.window('y-' if s<0 else 'y+',x,s*10.25,5.9,.9,1.2,timber)
+    k.box(3,5.5,7.7,4.4,5,3.,st);k.tube([(3,5.5,10.7),(3,5.5,16)],.06,timber,6);flagcloth(k,3,5.5,14.2,2.4);return k
+def flagcloth(k,x,y,z,w):
+    """The national flag: white hoist, green fly, crescent and star."""
+    h=w*.66;n=8;A=lambda t:.10*w*sin(t*6.)*t
+    for i in range(n):
+        a,b=i/n,(i+1)/n;c=(.82,.82,.80) if b<=.26 else green
+        f=[(x+A(a),y+a*w,z),(x+A(b),y+b*w,z),(x+A(b),y+b*w,z+h),(x+A(a),y+a*w,z+h)];k.face(f,c,.1)
+    cx,cz=y+.63*w,z+h*.5;R=h*.29
+    for off in (-.03,.03):
+        X=lambda yy:x+A((yy-y)/w)+off
+        P=[(cx+R*cos(t),cz+R*sin(t)) for t in [.75+i*(TAU-1.5+1.57)/12 for i in range(13)]]
+        for i in range(12):
+            t0,t1=.75+i*4.78/12,.75+(i+1)*4.78/12;w0,w1=[1-.42*sin(pi*j/12) for j in (i,i+1)]
+            q=[(cx+R*cos(t0),cz+R*sin(t0)),(cx+R*cos(t1),cz+R*sin(t1)),(cx+R*w1*cos(t1)+.0,cz+R*w1*sin(t1)),(cx+R*w0*cos(t0),cz+R*w0*sin(t0))]
+            if i in (0,11):q=q[:3] if i==0 else [q[0],q[1],q[3]]
+            q=[(X(a),a,b) for a,b in q];k.face(q if off>0 else q[::-1],(.85,.85,.83),.1)
+        sx,sz,r=cx+R*.55,cz+R*.42,R*.34
+        for i in range(5):
+            t=pi/2+i*TAU/5;q=[(sx+r*cos(t),sz+r*sin(t)),(sx+r*.42*cos(t+pi/5),sz+r*.42*sin(t+pi/5)),(sx,sz),(sx+r*.42*cos(t-pi/5),sz+r*.42*sin(t-pi/5))]
+            q=[(X(a),a,b) for a,b in q];k.face(q if off>0 else q[::-1],(.85,.85,.83),.1)
+def flagpole():
+    k=Kit('flag');k.box(0,0,-1,1.3,1.3,1.5,white);k.tube([(0,0,.4),(0,0,11.4)],[.085,.05],galv,8,.5);k.tube([(0,0,11.4),(0,0,11.6)],.1,gold,8,.8);flagcloth(k,0,.06,8.9,3.6);return k
+def dhaba():
+    """Roadside chai hotel with charpoys, painted front and a string of bulbs."""
+    k=Kit('dhaba',9)
+    k.box(3.5,0,-3,6,12,6.3,cream);k.box(3.5,0,3.3,6.4,12.4,.3,(.5,.45,.36));k.box(.35,0,2.45,.25,12.2,1.35,(.03,.27,.33),0,.3)
+    for i in range(12):k.box(.2,-5.6+i*1.02,2.55,.05,.8,.28,truck[i%6],0,.4);k.box(.2,-5.6+i*1.02,3.4,.05,.8,.28,truck[(i+3)%6],0,.4)
+    k.box(.18,0,2.9,.05,7.5,.42,(.85,.80,.62),0,.3,.8)
+    for y in (-3.8,0,3.8):k.box(.48,y,0,.05,3.,2.3,(.06,.05,.04),0,.3,.55);k.box(.3,y,-.2,.9,2.9,1.05,truck[int(y)%6])
+    for y in (-5.8,-1.9,1.9,5.8):k.tube([(-4.6,y,-1.5),(-4.6,y,2.75)],.075,timber,6)
+    k.box(-2.1,0,2.72,5.4,12.6,.1,(.45,.33,.16));k.box(-2.1,0,-2,6.4,13,2.05,mud)
+    for x,y in ((-3.4,-4),(-3.4,0),(-3.4,4),(-1.2,-2),(-1.2,2.2)):
+        for u in (-.45,.45):
+            for v in (-.95,.95):k.box(x+u,y+v,.05,.08,.08,.5,timber)
+        k.box(x,y,.45,.95,2.,.07,truck[(int(y)+5)%6])
+    for i in range(14):k.box(-4.7,-6+i*.92,2.45-.18*abs(sin(i*.9)),.09,.09,.12,[(1,.75,.3),(1,.25,.12),(.3,1,.45)][i%3],0,.2,1.)
+    # Tandoor and the samovar.
+    k.tube([(-4.3,5.2,-.2),(-4.3,5.2,.9)],[.62,.5],clay,12);k.tube([(-.3,-5,.85),(-.3,-5,1.4),(-.3,-5,1.6)],[.24,.24,.08],(.55,.35,.14),10,.8)
+    k.tube([(5,-4,3.3),(5,-4,5.2)],.13,rust,8);return k
+def kiln():
+    """Bhatta: oval brick kiln with a tall chimney and stacks of brick."""
+    k=Kit('kiln',4);k.box(0,0,-3,16,34,5.2,brick,taper=.9);k.box(0,0,2.2,12,28,.5,(.32,.22,.15))
+    k.tube([(0,0,2),(0,0,31)],[1.75,.85],brick,14);
+    for z in (10,20,29.5):k.tube([(0,0,z),(0,0,z+.5)],1.85-.031*z+.12,(.62,.55,.45),14)
+    for i in range(7):k.box(-11.5,-13+i*4.4,-1.5,2.2,3.4,2.9+k.r.uniform(-.4,.5),[v*k.r.uniform(.8,1.2) for v in brick])
+    return k
+def poplar(name,h,c,seed):
+    k=Kit(name,seed);k.tube([(0,0,-1),(0,0,h*.2),(0,0,h*.7)],[.2,.16,.05],(.42,.38,.31),7,cap=False)
+    # Narrow overlapping whorls read as a columnar tree.
+    for j in range(9):
+        z=h*(.12+j*.092);r=h*.075*(1.1-abs(j-3.2)*.115)*k.r.uniform(.88,1.12);x,y=k.r.uniform(-.12,.12),k.r.uniform(-.12,.12);t=k.r.uniform(.8,1.18)
+        k.tube([(x,y,z),(x,y,z+h*.05),(x*.5,y*.5,z+h*.2)],[r*.55,r,r*.12],[v*t for v in c],7,.03)
+    return k
+def blossom(name,c,seed):
+    k=Kit(name,seed);k.tube([(0,0,-1),(0,0,1.4),(.2,.1,2.6)],[.24,.18,.1],(.16,.11,.085),7,cap=False)
+    for i in range(6):
+        a=i*TAU/6+k.r.uniform(-.3,.3);k.tube([(0,0,1.3),(cos(a)*1.2,sin(a)*1.2,2.8)],[.1,.04],(.16,.11,.085),5,cap=False)
+    for i in range(15):
+        a=k.r.uniform(0,TAU);d=k.r.uniform(.1,1.75);r=k.r.uniform(.62,1.0);x,y,z=cos(a)*d,sin(a)*d,2.6+k.r.uniform(0,1.7)*(1-d/2.6);t=k.r.uniform(.84,1.12)
+        k.tube([(x,y,z-r*.7),(x,y,z),(x,y,z+r*.65)],[r*.5,r,r*.35],[min(.95,v*t) for v in c],7,.02)
+    return k
+def shop():
+    """Bazaar row: shutters, awnings and hand painted boards."""
+    k=Kit('bazaar',6);k.box(3.5,0,-3,7,17,7,cream);k.box(3.5,0,4,7.4,17.4,.7,(.55,.42,.30))
+    for i in range(4):
+        y=-6.3+i*4.2;c=truck[i%6];k.box(-.03,y,0,.08,3.5,2.6,[v*.55 for v in truck[(i+2)%6]],0,.4)
+        for z in range(9):k.box(-.09,y,.1+z*.28,.05,3.4,.05,(.3,.3,.3),0,.4)
+        k.box(-.12,y,2.95,.18,3.8,.95,c,0,.35);k.box(-.24,y,3.2,.05,2.9,.42,(.86,.82,.68),0,.3,.75)
+        f=[(-.05,y-1.9,2.9),(-1.7,y-1.9,2.25),(-1.7,y+1.9,2.25),(-.05,y+1.9,2.9)];k.face(f[::-1],truck[(i+4)%6]);k.face([(a,b,z-.04) for a,b,z in f],[v*.5 for v in truck[(i+4)%6]])
+        k.window('x-',0,y,5.,1.,1.1) if False else None
+    k.box(-.8,0,-2,3.4,17,2.06,(.42,.40,.37));return k
+def lorry():
+    """Parked jingle truck. Carved crown, painted panels, chains."""
+    k=Kit('jingle',12)
+    for y in (-2.9,-1.75,2.35):
+        for x in (-1.05,1.05):k.tube([(x-.16,y,.52),(x+.16,y,.52)],.52,(.03,.03,.03),12);k.tube([(x*1.17-.02,y,.52),(x*1.17+.02,y,.52)],.26,truck[1],8,.5)
+    k.box(0,-.4,.75,1.9,7.4,.25,(.05,.05,.06));k.box(0,-1.35,1.,2.44,5.3,2.5,truck[0],0,.35)
+    for s in (-1,1):
+        for i in range(8):
+            for j in range(3):k.box(s*1.24,-3.72+i*.68,1.1+j*.8,.05,.58,.66,truck[(i*2+j*3+(s>0))%6],0,.45);k.box(s*1.275,-3.72+i*.68,1.28+j*.8,.03,.28,.3,truck[(i+j+3)%6],pi*.0,.5)
+        for i in range(24):k.box(s*1.2,-3.95+i*.225,.62,.02,.05,.36,(.6,.6,.58),0,.7)
+    k.box(0,2.15,.95,2.36,1.75,1.65,truck[3],0,.4);k.box(0,2.95,1.75,2.1,.12,.8,(.04,.06,.08),0,.95);k.box(0,3.05,1.,2.3,.14,.62,truck[1],0,.5)
+    k.box(0,2.2,2.6,2.44,2.2,.45,truck[4],0,.4)
+    # The taj over the cab.
+    for i in range(9):k.box(-1.2+i*.3,3.0,3.,.27,.5,1.05+.55*sin(pi*i/8),truck[i%6],0,.45);k.box(-1.2+i*.3,3.27,3.2,.12,.04,.5+.4*sin(pi*i/8),truck[(i+3)%6],0,.6)
+    for x in (-.85,.85):k.box(x,3.14,1.12,.36,.05,.3,(1,.93,.75),0,.9,1.)
+    k.box(0,-4.05,1.1,2.3,.05,2.3,truck[2],0,.4);k.box(0,-4.09,1.6,1.3,.03,1.3,truck[5],pi*0,.5)
+    for x in (-.9,.9):k.box(x,-4.1,.95,.3,.05,.16,(.9,.03,.02),0,.6,.8)
+    return k
+def milestone():
+    k=Kit('milestone');k.box(0,0,-1,.28,.62,1.55,(.80,.78,.70));k.tube([(-.14,0,.55),(.14,0,.55)],.31,(.78,.55,.05),14);k.box(-.15,0,.16,.02,.44,.12,dark);k.box(-.15,0,.32,.02,.34,.06,dark);return k
+def house_mud(name,c,two):
+    k=Kit(name);k.box(0,0,-3,9,11,6.3,c,taper=.98);k.box(0,0,3.3,9.5,11.5,.28,(.33,.25,.17))
+    if two:k.box(1.2,1.4,3.5,5.8,6.6,2.8,[v*1.06 for v in c]);k.box(1.2,1.4,6.3,6.3,7.1,.24,timber);k.window('x-',-1.72,1.4,4.9,1.5,1.2,turq)
+    for y in range(-4,5):k.box(-4.8,y*1.15,2.95,.6,.17,.17,timber)
+    k.door('x-',-4.45,-.6,turq);
+    for y in (-3.5,3):k.window('x-',-4.45,y,1.6,1.2,1.15,turq)
+    for y in (-5.45,5.45):k.window('y-' if y<0 else 'y+',.6,y,1.6,1.,1.1,turq)
+    # Apricots drying on the roof, firewood by the door.
+    k.box(-2.6,-3,3.58,2.4,3.2,.05,(.80,.33,.04));k.box(-5.,4.2,-1,.8,1.8,2.1,timber);k.box(-6.8,0,-2,.4,13,3.1,(.42,.38,.33));return k
+def seaside(name,floors,wall,trim):
+    k=Kit(name);h=floors*3.2;k.box(0,0,-3.5,8.4,10.4,h+3.5,wall);k.box(0,0,h,8.7,10.7,.75,wall);k.box(0,0,h-.12,9.,11.,.16,trim)
+    k.door('x-',-4.2,.2,trim)
+    for f in range(floors):
+        for y in (-3.3,3.3)+((0,) if f else ()):arch(k,'x-',-4.22,y,f*3.2+.75,1.35,2.,trim);arch(k,'x-',-4.24,y,f*3.2+.85,.95,1.65,(.05,.07,.09),.8)
+        for y in (-5.2,5.2):
+            for x in (-1.9,1.9):k.window('y-' if y<0 else 'y+',x,y,f*3.2+1.7,.95,1.4,trim)
+    k.tube([(2,2.6,h+.7),(2,2.6,h+2.1)],.8,(.10,.22,.36),12,.4);k.box(-6.4,0,-2,.3,11,2.95,wall);k.box(-6.4,0,.95,.4,11,.12,trim);return k
+def toll():
+    k=Kit('toll')
+    k.box(0,0,5.3,5,44,1.2,green,0,.3);k.box(-2.55,0,5.5,.08,30,.75,(.85,.85,.80),0,.3,.8)
+    for y in (-21.5,21.5):k.box(0,y,-2,1,1,7.4,white)
+    return k
+
+pop=(.12,.21,.045);fall=(.62,.40,.035);bloom=(.86,.52,.58)
+TOWN=lambda:[mosque('mosque_a',(.80,.79,.74),(.03,.30,.20),(.05,.36,.24)),mosque('mosque_b',(.70,.60,.44),(.02,.30,.42),(.04,.38,.50)),shop(),dhaba(),flagpole(),lorry(),milestone()]
 KITS={
- 'desert':lambda:[saguaro('saguaro_a',((.2,2.1,.85,2.4),(3.3,2.7,.75,1.9),(1.7,3.3,.6,1.2)),6.2,1),saguaro('saguaro_b',((2.6,1.7,.7,1.7),),4.6,2),saguaro('saguaro_c',(),3.,3),
-   adobe('adobe_a',False),adobe('adobe_b',True),pump(),telegraph(),billboard('billboard',(.62,.17,.04),(.72,.62,.43)),tank(),station()],
- 'highway':lambda:[turbine(),rotor(),lattice(),station(),billboard('billboard',(.03,.16,.3),(.72,.73,.69)),barn(),silo(),house('house_a',(.66,.62,.53),slate),house('house_b',(.34,.40,.43),(.25,.11,.075)),
+ 'karakoram':lambda:TOWN()+[fort(),poplar('poplar_a',13,pop,1),poplar('poplar_b',10,fall,2),blossom('blossom',bloom,3),house_mud('mud_a',(.52,.44,.34),True)],
+ 'desert':lambda:TOWN()+[fort(),house_mud('mud_a',mud,False),house_mud('mud_b',(.55,.46,.35),True),poplar('poplar_a',12,pop,1),poplar('poplar_b',9.5,fall,2),blossom('blossom',(.82,.66,.62),3),telegraph(),billboard('billboard',(.015,.20,.09),(.78,.76,.66)),tank(),station()],
+ 'highway':lambda:TOWN()+[faisal(),kiln(),lattice(),station(),poplar('poplar_a',12,pop,1),billboard('billboard',(.015,.20,.09),(.78,.78,.72)),house_mud('house_a',brick,False),house_mud('house_b',(.66,.62,.53),True),
    block('tower_a',9,16,20,(.44,.40,.34),(.6,.56,.49),3),block('tower_b',15,18,18,(.19,.22,.25),None,4),block('tower_c',6,14,26,(.42,.19,.12),(.58,.54,.47),5),
    far('tower_a',9,16,20,(.44,.40,.34)),far('tower_b',15,18,18,(.19,.22,.25)),far('tower_c',6,14,26,(.42,.19,.12))],
- 'coastal':lambda:[lighthouse(),villa('villa_a',2,tile,white,(.06,.19,.27)),villa('villa_b',1,tile,(.75,.65,.48),(.10,.21,.11)),villa('villa_c',3,tile,(.74,.72,.66),(.30,.10,.05)),chapel(),boat(),telegraph()],
- 'forest':lambda:[cabin('cabin_a',False),logs(),mill(),telegraph()],
- 'snow':lambda:[cabin('cabin_a',True),logs(),hut(),telegraph(),house('house_a',(.42,.08,.045),(.80,.84,.88)),lattice()]
+ 'coastal':lambda:TOWN()+[lighthouse(),seaside('villa_a',2,(.78,.76,.70),(.03,.24,.34)),seaside('villa_b',1,(.72,.62,.46),(.05,.26,.16)),seaside('villa_c',3,(.74,.71,.64),(.30,.12,.05)),boat(),telegraph()],
+ 'forest':lambda:TOWN()+[cabin('cabin_a',False),logs(),mill(),telegraph()],
+ 'snow':lambda:TOWN()+[cabin('cabin_a',True),logs(),hut(),telegraph(),house_mud('house_a',(.46,.40,.33),True),lattice()]
 }
 for world,make in KITS.items():
     bpy.ops.wm.read_factory_settings(use_empty=True)

@@ -163,7 +163,7 @@ for y in range(0,H,b):
         # game is open. Yield at least as long as each small transfer.
         time.sleep(min(.022,max(.001,time.monotonic()-t)))
     print('Row',y+b,'of',H,'seconds',round(time.monotonic()-start,1),flush=True)
-for j,name in enumerate(('luce','tramonto')):
+for j,name in enumerate(('skyday','skydusk')):
     dest=OUT/(name+'.webp')
     Image.fromarray(result[j]).save(dest,quality=96,method=4)
     print(name,dest.stat().st_size,flush=True)

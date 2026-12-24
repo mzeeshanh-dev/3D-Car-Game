@@ -1,4 +1,4 @@
-"""STRADA / case di lago — handmade architectural kit and streetside props.
+"""SHAHRAH / houses of Attabad — handmade architectural kit and streetside props.
 
 Build the procedural tile atlas first, then model in Blender:
     python art/villages.py --atlas
@@ -23,24 +23,24 @@ MODELS = ROOT/'public'/'models'/'villages.bin'
 SIZE = 376
 PADDING = 4
 SIGNS = [
-    ('PANIFICIO','FORNO DI SERA', '#633923', '#f7d99d'),
-    ('ARTIGIANALE','GELATERIA', '#ede4c2', '#326359'),
-    ('BOTTEGA','BELVEDERE', '#2d463b', '#e7d29a'),
-    ('LAGO DI SERA','ALBERGO', '#6e3228', '#eddcb0'),
-    ('FIORI E PIANTE','FLORA', '#e5cdb1', '#6d4231'),
-    ('TRATTORIA','DUE PINI', '#27524e', '#e8d396'),
-    ('OFFICINA','MOTORE', '#293d4b', '#ebe0be'),
-    ('CASA','BELLAVISTA', '#ded0a6', '#49322a'),
-    ('CAFFETTERIA','CAFFÈ LUNA', '#322621', '#edd69c'),
-    ('PENSIONE','VILLA ALBA', '#393933', '#ddd6a8'),
-    ('LIBRERIA','CENTRALE', '#7b392a', '#f0d7a4'),
-    ('RIFUGIO','STELLA', '#384839', '#ffedce'),
-    ('GASTRONOMIA','ALIMENTARI', '#beae82', '#574438'),
-    ('HOTEL','LA ROCCA', '#244247', '#efd38c'),
-    ('CARTOLERIA','SAN LUCA', '#c4b598', '#524134'),
-    ('BICICLETTE','CICLI ALPI', '#203a3e', '#e7d2af'),
+    ('TANDOOR','GARAM NAAN', '#633923', '#f7d99d'),
+    ('KHOYA BADAM','KULFI', '#ede4c2', '#326359'),
+    ('DUKAAN','NAZARA', '#2d463b', '#e7d29a'),
+    ('KARIMABAD','MUSAFIR', '#6e3228', '#eddcb0'),
+    ('GULAB','PHOOL WALA', '#e5cdb1', '#6d4231'),
+    ('CHAPLI KABAB','DO CHINAR', '#27524e', '#e8d396'),
+    ('WORKSHOP','MOTOR MISTRI', '#293d4b', '#ebe0be'),
+    ('GUEST HOUSE','BALTIT VIEW', '#ded0a6', '#49322a'),
+    ('QEHWA','CHAI CHENAR', '#322621', '#edd69c'),
+    ('HUNZA HOTEL','SUBAH', '#393933', '#ddd6a8'),
+    ('KITAB GHAR','BOOKS', '#7b392a', '#f0d7a4'),
+    ('CHAPLI KABAB','SHANGRILA', '#384839', '#ffedce'),
+    ('DRY FRUIT','GENERAL STORE', '#beae82', '#574438'),
+    ('HOTEL','HUNZA', '#244247', '#efd38c'),
+    ('CARPETS','KARIMABAD', '#c4b598', '#524134'),
+    ('SAIKAL SHOP','REPAIR', '#203a3e', '#e7d2af'),
 ]
-PLASTER, STONE, LIMESTONE, COBBLES, COPPI, SLATE, WOOD, IRON = range(8)
+PLASTER, STONE, LIMESTONE, COBBLES, ROOFTILE, SLATE, WOOD, IRON = range(8)
 LOUVER, GLASS, DRAPES, DISPLAY, OAK, ROLLER, CANVAS, ROSETTE = range(8,16)
 CLOCK, LEAD, PANEL, BRICK, BRONZE, PATINA, RAIL, PLANT = range(16,24)
 SIGN, CREST, CHALK, TILE, SHUT, CIRCLE, ORNAMENT, MOSS, BRASS = 24,40,41,42,43,44,45,46,47
@@ -167,7 +167,7 @@ def atlas():
     rand=rg.uniform(-1,1,(6,7))[np.floor(b).astype(int)%6,np.floor(a).astype(int)%7]
     h=-60+142*arc+wave*63.+rand*27+rough*9+cloud*11-erosion*31
     h+=np.where(row<.09,-61+row*271,0)+np.where(row>.94,20.,0)
-    put(COPPI,normal([176,88,48],h),True)
+    put(ROOFTILE,normal([176,88,48],h),True)
     e=field(66,6)+field(160,11)*.65+field(42,8)*.39
     plank=field(9,1)*18
     wood=cloud*8+e*13.8+grit*9.41+plank-53*np.clip(1-abs((X*8)%1-.5)*53.,0,1)
@@ -199,7 +199,7 @@ def atlas():
                     rect(d,x,y-h,x+u(6,15),y,1,c,(45,41,38,151))
                 rect(d,6,y,n-7,y+6,1,(101,85,63,159),(63,56,48,143))
             for x in [61,181,300]:d.ellipse((x-8,43,x+8,54),fill=(237,205,142,54))
-            lettering(m,'•  APERTO  •',135,14,148,(205,196,151))
+            lettering(m,'•  OPEN  •',135,14,148,(205,196,151))
         if curtains:
             for left in (True,False):
                 for i in range(64):
@@ -314,8 +314,8 @@ def atlas():
     chalk=normal([38,44,41],grit*9)
     d=lamp(chalk);white=(207,201,184)
     rect(d,7,7,n-8,n-8,3,None,white)
-    centered(d,188,61,'del giorno',font('georgiai.ttf',47),white)
-    for k,s in enumerate(['Pasta fresca','Pane caldo','Torta di mele','Caffè e tè']):
+    centered(d,188,61,'aaj ka khana',font('georgiai.ttf',47),white)
+    for k,s in enumerate(['Chapli Kabab','Chapshuro','Daal Chawal','Doodh Patti']):
         centered(d,188,133+54*k,s,font('georgiai.ttf',26),white)
     put(CHALK,splash(chalk,.47))
     m=normal([202,188,162],cloud*21+grit*9)
@@ -329,7 +329,7 @@ def atlas():
         rect(d,x,2,x+183,n-3,13,None,(94,83,65))
         for y in range(18,n-29,16):rect(d,x+14,y,x+170,y+12,1,(139,131,109),(83,71,58))
     put(SHUT,splash(m,.421))
-    for slot,label,bg,fg in [(CIRCLE,'CAFFÈ','#2b423d','#f2dbc0'),(ORNAMENT,'SERA','#833b28','#f7dda4')]:
+    for slot,label,bg,fg in [(CIRCLE,'CHAI','#2b423d','#f2dbc0'),(ORNAMENT,'HUNZA','#833b28','#f7dda4')]:
         m=Image.new('RGB',(n,n),bg)
         d=lamp(m)
         d.ellipse((5,5,n-6,n-6),outline=fg,width=9)
@@ -372,7 +372,7 @@ def atlas():
         d.line([(188,97),(188+145*sin(a),97+145*cos(a))],fill=c,width=3)
         centered(d,188+168*sin(a),97+168*cos(a),str(12+i),font('georgiab.ttf',16),c)
     d.ellipse((160,69,216,125),fill=(170,104,40),outline=(91,66,34),width=4)
-    centered(d,188,319,'SOL LUCET',font('georgiab.ttf',26),(101,71,54))
+    centered(d,188,319,'WAQT',font('georgiab.ttf',26),(101,71,54))
     put(SUNDIAL,m)
     m=normal([137,39,26],field(8,1)*26+rough*8)
     d=lamp(m)
@@ -412,7 +412,7 @@ def previews():
     im=bpy.data.images.load(str(SURFACE))
     im.pack()
     im.alpha_mode='CHANNEL_PACKED'
-    m=bpy.data.materials.new('Lago di Sera / stucco, stone, tile and wood')
+    m=bpy.data.materials.new('Attabad Lake / stucco, stone, tile and wood')
     if m.node_tree is None:m.use_nodes=True
     nodes=m.node_tree.nodes
     link=m.node_tree.links.new
@@ -469,7 +469,7 @@ OXIDE=(.619,.247,.185)
 GOLD=(.961,.699,.358)
 AO=(.71,.71,.71)
 BACK=(.501,.499,.47)
-TILE_SIZES={PLASTER:3.71,STONE:2.33,LIMESTONE:2.4,COBBLES:2.15,COPPI:1.04,SLATE:2.5,
+TILE_SIZES={PLASTER:3.71,STONE:2.33,LIMESTONE:2.4,COBBLES:2.15,ROOFTILE:1.04,SLATE:2.5,
             WOOD:1.42,PANEL:1.53,BRICK:1.23,PATINA:1.72,BRICKS:2.49,PLATFORM:1.79,IRON:1.61,
             BRACKEN:.85,LAVENDER:.8,TULIPS:.84,LYRE:.84}
 FITTED=[LOUVER,GLASS,DRAPES,DISPLAY,OAK,ROSETTE,CLOCK,LEAD,*range(24,46),SUNDIAL,BANNER,FACADE]
@@ -707,7 +707,7 @@ def roof(g,w,d,z,rise,material,paint,style='hip',overhang=.439):
     # All slope UVs run vertically up the pitch. The ridge follows the long axis.
     W=w*.5+overhang;D=d*.5+overhang
     profile=TILE_SIZES.get(material,1.9)
-    col=tint(WHITE,.907 if material==COPPI else .842)
+    col=tint(WHITE,.907 if material==ROOFTILE else .842)
     eave=g.near and .136 or .098
     if style=='gable':
         for s in (-1,1):
@@ -746,34 +746,34 @@ def roof(g,w,d,z,rise,material,paint,style='hip',overhang=.439):
 
 def chimney(g,x,y,z,w,base=PLASTER):
     g.block(x,y,z-2.67,w,w*.891,2.77,base,TAUPE,'frlbt')
-    g.block(x,y,z+.078,w+.18,w+.112,.114,COPPI,tint(WHITE,.823),'frlbt')
+    g.block(x,y,z+.078,w+.18,w+.112,.114,ROOFTILE,tint(WHITE,.823),'frlbt')
     if not g.near:return
     for j in (-1,1):
         for s in (-1,1):
             g.block(x+j*w*.396,y+s*w*.338,z+.176,.11,.11,.244,BRICK,WHITE,'frlb')
     g.block(x,y,z+.369,w+.177,w+.099,.094,LIMESTONE,PARCHMENT)
-    g.block(x,y,z+.455,w+.237,w+.136,.073,COPPI,WHITE)
+    g.block(x,y,z+.455,w+.237,w+.136,.073,ROOFTILE,WHITE)
 
 # Footprint, upper floor count, bays, ochre, joinery, roof, street use, shop number, fabric.
 HOUSES=[
- ('Luna',12.15,8.74,2,4,(1.,.853,.625),BOTTLE,'hip','shop',8,OXIDE),
- ('Fiori',8.73,7.28,2,3,(1.,.632,.501),OLIVE,'gable','shop',4,OLIVE),
- ('Albergo',16.70,9.52,3,5,(.978,.883,.693),OXIDE,'hip','arcade',3,BOTTLE),
- ('Stella',11.15,8.46,2,3,(.917,.841,.724),TEAK,'gable','chalet',11,OXIDE),
- ('Belvedere',14.12,8.61,2,5,(.99,.807,.545),(.252,.362,.377),'hip','villa',7,BOTTLE),
- ('Cicli',9.38,7.35,1,3,(.824,.773,.647),OLIVE,'gable','workshop',15,OXIDE),
- ('Sole',11.35,8.16,2,4,(1.,.786,.563),(.382,.301,.252),'hip','home',None,OXIDE),
- ('Gelato',10.61,7.81,1,4,(.988,.933,.859),(.185,.389,.405),'hip','shop',1,(.193,.516,.491)),
- ('Pane',8.91,7.17,2,3,(1.,.739,.538),(.376,.235,.198),'hip','shop',0,(.786,.478,.183)),
- ('Castello',10.28,8.32,3,3,(.873,.746,.624),(.347,.384,.318),'hip','stone',None,OLIVE),
- ('Rocca',14.07,8.28,3,4,(.92,.769,.613),TEAK,'gable','chalet',13,(.281,.33,.238)),
- ('Libri',12.35,7.98,2,4,(.782,.834,.723),(.364,.224,.205),'hip','shop',10,OXIDE),
- ('Alba',13.49,8.91,2,5,(1.,.91,.735),OLIVE,'hip','arcade',9,OXIDE),
+ ('Chenar',12.15,8.74,2,4,(1.,.853,.625),BOTTLE,'hip','shop',8,OXIDE),
+ ('Gulab',8.73,7.28,2,3,(1.,.632,.501),OLIVE,'gable','shop',4,OLIVE),
+ ('Musafir',16.70,9.52,3,5,(.978,.883,.693),OXIDE,'hip','arcade',3,BOTTLE),
+ ('Shangrila',11.15,8.46,2,3,(.917,.841,.724),TEAK,'gable','chalet',11,OXIDE),
+ ('Nazara',14.12,8.61,2,5,(.99,.807,.545),(.252,.362,.377),'hip','villa',7,BOTTLE),
+ ('Saikal',9.38,7.35,1,3,(.824,.773,.647),OLIVE,'gable','workshop',15,OXIDE),
+ ('Suraj',11.35,8.16,2,4,(1.,.786,.563),(.382,.301,.252),'hip','home',None,OXIDE),
+ ('Kulfi',10.61,7.81,1,4,(.988,.933,.859),(.185,.389,.405),'hip','shop',1,(.193,.516,.491)),
+ ('Tandoor',8.91,7.17,2,3,(1.,.739,.538),(.376,.235,.198),'hip','shop',0,(.786,.478,.183)),
+ ('Qila',10.28,8.32,3,3,(.873,.746,.624),(.347,.384,.318),'hip','stone',None,OLIVE),
+ ('Hunza',14.07,8.28,3,4,(.92,.769,.613),TEAK,'gable','chalet',13,(.281,.33,.238)),
+ ('Kitab',12.35,7.98,2,4,(.782,.834,.723),(.364,.224,.205),'hip','shop',10,OXIDE),
+ ('Subah',13.49,8.91,2,5,(1.,.91,.735),OLIVE,'hip','arcade',9,OXIDE),
  ('Rosa',9.56,7.49,2,3,(.994,.694,.583),BOTTLE,'gable','home',None,OXIDE),
- ('Pineta',10.45,7.667,1,3,(.961,.844,.652),OLIVE,'gable','chalet',None,BOTTLE),
- ('SanLuca',9.50,7.55,2,3,(.935,.778,.562),BOTTLE,'hip','shop',14,OLIVE),
- ('Bottega',10.28,7.91,2,3,(.948,.903,.745),OXIDE,'gable','shop',12,OXIDE),
- ('DuePini',13.42,8.47,2,4,(.945,.684,.469),BOTTLE,'hip','shop',5,BOTTLE)
+ ('Deodar',10.45,7.667,1,3,(.961,.844,.652),OLIVE,'gable','chalet',None,BOTTLE),
+ ('Karimabad',9.50,7.55,2,3,(.935,.778,.562),BOTTLE,'hip','shop',14,OLIVE),
+ ('Dukaan',10.28,7.91,2,3,(.948,.903,.745),OXIDE,'gable','shop',12,OXIDE),
+ ('DoChinar',13.42,8.47,2,4,(.945,.684,.469),BOTTLE,'hip','shop',5,BOTTLE)
 ]
 
 def house(g,row,id):
@@ -787,7 +787,7 @@ def house(g,row,id):
     ground=3.92 if arcade else 3.64
     pitch=2.927 if chalet else 3.145
     z=levels*pitch+ground
-    roofTile=SLATE if chalet or stone else COPPI
+    roofTile=SLATE if chalet or stone else ROOFTILE
     rise=w*(.222 if top=='gable' else .147)
     # Continuous plinth follows the bank down to the deep left-hand foundations.
     g.block(0,d*.5,-7.41,w,d,7.91,STONE,TAUPE,'frlb',(.342,.312,.901,.931))
@@ -937,7 +937,7 @@ def bell(g,x,y,z,r):
     g.beam((x,y,z-.087),(x,y,z+1.314),.089,IRON,CINDER,k=6)
     g.lathe(x,y,z-.14,[(0,0),(.129,.136),(.258,0)],BRONZE,TAUPE,8)
 
-def campanile(g):
+def minaret(g):
     w=4.315
     g.block(0,w*.5,-12.1,w,w,25.79,STONE,(1.,1.,.945),'frlb',(.27,.29,1.,1.))
     for height in (.326,7.208,12.822,13.454,17.453,17.933):
@@ -982,7 +982,7 @@ def chapel(g):
     g.block(0,d*.5,-15.733,w,d,16.516,STONE,TAUPE,'frlb',(.41,.44,.933,.901))
     g.block(0,d*.5,.721,w,d,z-.721,PLASTER,ochre,'frlb',(.61,.63,1.,1.))
     for k in range(5):g.block(0,-.161*(5-k),-.812,6.124-.212*k,.332*(5-k),1.043+.132*k,LIMESTONE,TAUPE,'frlt')
-    roof(g,w,d,z,rise,COPPI,ochre,'gable',.394)
+    roof(g,w,d,z,rise,ROOFTILE,ochre,'gable',.394)
     cross(g,0,-.16,z+rise-.174,1.457,BRONZE)
     for height in (.657,4.307,8.781,9.254):
         g.block(0,d*.5,height,w+.571,d+.542,.22,LIMESTONE,PARCHMENT,'frlbtu')
@@ -1056,7 +1056,7 @@ def porta(g):
     for j in range(-5,6):
         for s in (-1,1):
             g.block(j*1.449,s*(y-.291),h+.631,1.016,.624,.679,STONE,PARCHMENT,'frlbt')
-            if g.near:g.block(j*1.449,s*(y-.291),h+1.275,1.098,.691,.136,COPPI,WHITE,'frlbt')
+            if g.near:g.block(j*1.449,s*(y-.291),h+1.275,1.098,.691,.136,ROOFTILE,WHITE,'frlbt')
 
 def lamp(g):
     g.lathe(0,0,-.183,[(0,.184),(.732,.164),(.783,.104),(5.15,.049)],IRON,IRONWORK,8 if g.near else 5)
@@ -1227,7 +1227,7 @@ def build():
         for i,row in enumerate(HOUSES):
             g=Kit(row[0],((i%6-2.5)*21.,i//6*18.,0.),near)
             house(g,row,i);g.save()
-        for name,x,fun in [('Cappella',-42,chapel),('Torre',-29,campanile),('Porta',1,porta)]:
+        for name,x,fun in [('Masjid',-42,chapel),('Minar',-29,minaret),('Porta',1,porta)]:
             g=Kit(name,(x,57.,0.),near);fun(g);g.save()
         props=[lamp,pole,bench,cypress,basin,market,menu,cafe,bicycle,planter,kiosk,
                drain,leaves,lanterna,hortus,moor]
@@ -1317,8 +1317,8 @@ def occlusion(depth,scale):
 def bake_walls(g,xyz,normal,inds):
     name=g.id.split('.')[0]
     dims={row[0]:(row[1],row[2],3.98+row[3]*3.16+.258*row[1]) for row in HOUSES}
-    dims['Cappella']=11.647,14.75,12.747
-    dims['Torre']=4.315,4.315,18.271
+    dims['Masjid']=11.647,14.75,12.747
+    dims['Minar']=4.315,4.315,18.271
     coords=np.zeros((len(xyz),2),dtype='<u2')
     if name not in dims:return coords.tobytes()
     width,depth,height=dims[name]

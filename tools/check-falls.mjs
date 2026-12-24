@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import {loadCascata} from '../src/cascata.js'
+import {loadNaltar} from '../src/naltar.js'
 import {FALL,IMPACT} from '../src/falls-site.js'
 import {roadPoint,creekHead,heading,CHUNK} from '../src/route.js'
 import {corridor} from '../src/road.js'
@@ -13,7 +13,7 @@ import {Roadside} from '../src/sonic-sites.js'
 
 globalThis.fetch=async p=>new Response(await readFile(new URL('../public/'+p,import.meta.url)))
 const V=T.Vector3
-const falls=await loadCascata({})
+const falls=await loadNaltar({})
 assert.equal(falls.root.position.y,creekHead(FALL))
 assert.equal(falls.root.position.x,roadPoint(FALL,IMPACT).x)
 const mat=new T.MeshBasicMaterial({side:T.DoubleSide})

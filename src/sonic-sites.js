@@ -4,7 +4,7 @@
 import {altitude,clamp,creekExtent,creekHead,creekWidth,heading,noise,roadPoint,smooth} from './route.js'
 import {FALL,IMPACT} from './falls-site.js'
 import {streamStone} from './creek.js'
-import {sampleCarrier} from './funivia.js'
+import {sampleCarrier} from './malamjabba.js'
 
 const {abs,cos,sin,hypot,min,max,floor}=Math
 const stays=[768,874,978,20662,20788,20914,23642,23742]
@@ -15,7 +15,7 @@ function schedule(run){
   const events=[],path=run.path,period=run.cycle/run.cabins
   for(let i=1;i<run.supports.length-1;i++){
     const pole=run.supports[i]
-    // See the two wheel trains on each headstock in art/funivia.py.
+    // See the two wheel trains on each headstock in art/malamjabba.py.
     const count=i===1?12:6
     let j=0
     for(let k=0;k<count;k++){

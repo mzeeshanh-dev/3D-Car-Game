@@ -2,14 +2,16 @@ import * as T from 'three'
 import {binary} from '../asset.js'
 import {common} from '../light.js'
 import {LENGTH,PAVE,EXTRA,roadPoint,heading,terrainHeight,ranges,towns,bridges,tunnels,blend,random,creekExtent} from '../route.js'
-import {world,original} from './active.ts'
+import {world} from './active.ts'
 
 export interface Site{name:string;d:number;l:number;yaw:number;scale:number;y?:number}
 // Half width across the road and half length along it, for spacing and slope.
 const size:Record<string,[number,number]>={
-  adobe_a:[6.5,6],adobe_b:[6.5,6],station:[13,10],barn:[7,10],silo:[5,4],house_a:[5.5,7],house_b:[5.5,7],
-  tower_a:[9,11],tower_b:[10,10],tower_c:[8,14],villa_a:[6,6],villa_b:[6,6],villa_c:[6,6],chapel:[8,5],
-  cabin_a:[6,6],mill:[7,11],lighthouse:[7,7],watertower:[3,3],pump:[2,4],turbine_tower:[3,3],pylon:[4,4],billboard:[2,5]
+  station:[13,10],house_a:[6,7],house_b:[6,7],mud_a:[6.5,6.5],mud_b:[6.5,6.5],fort:[10,13],
+  mosque_a:[8.5,9],mosque_b:[8.5,9],bazaar:[7.2,9],dhaba:[7,7],kiln:[13,18],faisal:[56,40],jingle:[1.5,4.4],
+  poplar_a:[1,1],poplar_b:[1,1],blossom:[2,2],flag:[.7,1.2],milestone:[.3,.4],
+  tower_a:[9,11],tower_b:[10,10],tower_c:[8,14],villa_a:[6.4,6],villa_b:[6.4,6],villa_c:[6.4,6],
+  cabin_a:[6,6],mill:[7,11],lighthouse:[7,7],watertower:[3,3],pylon:[4,4],billboard:[2,5]
 }
 /** Half sizes used for spacing and slope checks. */
 export const footprint=(name:string):[number,number]=>size[name]??[1,1]
@@ -54,41 +56,70 @@ export function landmarkSites(id=world.id):Site[]{
     }
   }
   const spin=()=>rng()*Math.PI*2
+  // Things every road in Pakistan has: a mosque, a tea hotel, the flag, painted
+  // trucks pulled over, and yellow-topped stones counting the kilometres.
+  function roadside(mosques:number[],hotels:number[],flags:number[],trucks:number){
+    for(const d0 of mosques)search:for(let k=0;k<14;k++)for(const s of k%2?[-1,1]:[1,-1])for(const back of [3,12])
+      if(!busy(d0+k*16,12)&&add(pick(['mosque_a','mosque_b']),d0+k*16,s*(edge+8.5+back),{slope:5}))break search
+    for(const d0 of hotels)search:for(let k=0;k<14;k++)for(const s of k%2?[1,-1]:[-1,1])if(!busy(d0+k*14,10)&&add('dhaba',d0+k*14,s*(edge+8.6),{slope:4})){
+      add('jingle',d0+k*14+13,s*(edge+3.2),{slope:1.6});add('flag',d0+k*14-9,s*(edge+2),{slope:2});break search
+    }
+    for(const d0 of flags)for(let k=0;k<10;k++)if(!busy(d0+k*9)&&(add('flag',d0+k*9,edge+1.9,{slope:2})||add('flag',d0+k*9,-(edge+1.9),{slope:2})))break
+    along('jingle',trucks,[1.2,2.4],{chance:.6,slope:1.5})
+    for(let d=1000;d<LENGTH;d+=1000)if(!busy(d))add('milestone',d,-(edge+1.3),{slope:1.4})
+  }
+  if(id==='karakoram'){
+    // The original road is dense already. These stand only on open, level verge.
+    const clear=(d:number)=>!ranges(d,towns,60)&&!busy(d,20)
+    for(const d0 of [1790,5580,9330,13960,17000,19700])search:for(let k=0;k<30;k++)for(const s of [1,-1])for(const back of [10,16,24])
+      if(clear(d0+k*14)&&add(pick(['mosque_a','mosque_b','mud_a']),d0+k*14,s*(edge+8.5+back),{slope:6}))break search
+    for(const d0 of [1950,8600,15050,21000])search:for(let k=0;k<40;k++)for(const s of [1,-1])
+      if(clear(d0+k*10)&&add('flag',d0+k*10,s*(edge+3),{slope:2.4}))break search
+    for(const d0 of [9200,15900])search:for(let k=0;k<40;k++)for(const s of [1,-1])for(const back of [26,40,56])
+      if(clear(d0+k*14)&&add('fort',d0+k*14,s*(edge+10+back),{slope:12}))break search
+    for(const [a,b] of towns)along(['poplar_a','poplar_b','poplar_a','blossom'],17,[9,30],{from:a-90,to:b+90,chance:.45,turn:spin,slope:3,scale:()=>u(.75,1.15)})
+    for(let d=1000;d<LENGTH;d+=1000)if(!busy(d))add('milestone',d,-(edge+1.5),{slope:1.6})
+  }
   if(id==='desert'){
     for(const d of [540,480,600,440])if(add('station',d,edge+17,{slope:7}))break
-    street(['adobe_a','adobe_b','adobe_a'],[7,20],[1,7])
+    for(const d of [3400,8650,11240])for(let k=0;k<8;k++)if(add('fort',d+k*30,edge+42+k*4,{slope:13}))break
+    roadside([700,3640,7900,11420],[1250,5050-1200,9700],[300,3500,7700,11250],1700)
+    street(['mud_a','mud_b','bazaar','mud_a'],[5,14],[1,7])
     for(const d of [660,3780,11300])for(const s of [1,-1])if(add('watertower',d,s*(edge+9)))break
-    along('billboard',1500,[2,4],{from:900,chance:.8,turn:()=>.5*Math.PI*0-.35})
-    along('pump',86,[14,60],{from:7700,to:8760,chance:.55,turn:spin})
-    along('pump',120,[10,46],{from:9640,to:11200,chance:.4,turn:spin})
+    along('billboard',1500,[2,4],{from:900,chance:.8,turn:()=>-.35})
     along('pole',46,[2,2.4],{sides:[1],to:4600,town:true});along('pole',46,[2,2.4],{sides:[1],from:7700,to:8780,town:true})
-    for(let i=0;i<5;i++)along(['saguaro_a','saguaro_b','saguaro_c','saguaro_a'],37,[0,105],{chance:.42*(i<2?1:.7),turn:spin,slope:3.4,scale:()=>u(.75,1.2)})
+    // Poplar rows mark the water channels, as they do across Baltistan.
+    for(const [a,b] of [[250,900],[3300,4000],[7700,8700],[9650,10500],[10900,11900]])for(const s of [1,-1])
+      along(['poplar_a','poplar_a','poplar_b'],7.5,[6,8],{sides:[s],from:a,to:b,chance:.82,town:true,turn:spin,slope:3,scale:()=>u(.8,1.2)})
+    along('blossom',46,[10,60],{from:3200,to:4200,chance:.6,turn:spin,slope:3.4,scale:()=>u(.8,1.2)})
+    along('blossom',60,[10,60],{from:9600,to:11900,chance:.5,turn:spin,slope:3.4,scale:()=>u(.8,1.2)})
   }
   if(id==='highway'){
     for(const d of [1180,7820,12480])for(const s of [1,-1])if(add('station',d,s*(edge+17)))break
-    for(const [a] of towns.slice(0,1))for(const s of [-1,1])for(let d=a;d<a+260;d+=24)add(pick(['house_a','house_b']),d,s*(edge+u(9,14)))
+    for(const [d,l] of [[15560,118],[15500,-118],[15640,150],[15300,130]])if(add('faisal',d,l,{slope:16}))break
+    roadside([620,4400,8900,12900],[2100,6500,11500],[180,4560,9900,14200],2100)
+    for(const [a] of towns.slice(0,1))for(const s of [-1,1])for(let d=a;d<a+260;d+=20)add(pick(['bazaar','house_b','house_a']),d,s*(edge+u(8,13)))
     for(const s of [-1,1])for(let r=0;r<3;r++)for(let d=14300+u(0,20);d<16250;){
       const n=pick(['tower_a','tower_b','tower_c','tower_c']),[w,b]=footprint(n);d+=b
       if(!busy(d))add(n,d,s*(edge+w+7+r*34+u(0,9)),{slope:9})
       d+=b+u(5,16)
     }
-    along('turbine_tower',235,[85,260],{from:7700,to:12600,chance:.85,slope:9,turn:()=>0})
+    along('kiln',640,[46,130],{from:300,to:12800,chance:.75,slope:7})
     along('pylon',250,[30,31],{sides:[-1],from:200,to:7600,slope:6,town:true})
-    along('barn',700,[22,60],{to:7600,chance:.75,slope:4})
-    for(const b of out.filter(o=>o.name==='barn'))add('silo',b.d+17,b.l+Math.sign(b.l)*3,{slope:4})
-    along(['house_a','house_b'],420,[14,40],{to:7600,chance:.5,slope:4})
+    along(['house_a','house_b','mosque_b'],310,[14,60],{to:12800,chance:.6,slope:4})
+    along('poplar_a',11,[9,12],{from:0,to:13600,chance:.4,turn:spin,slope:3,scale:()=>u(.75,1.15)})
     along('billboard',1150,[3,6],{from:700,to:13800,chance:.7})
   }
   if(id==='coastal'){
-    street(['villa_a','villa_b','villa_c','villa_a'],[2.5,9],[1.5,6],2)
-    for(const d of [4470,300,10730])for(const s of [1,-1])if(add('chapel',d,s*(edge+36),{slope:6})||add('chapel',d+20,s*(edge+13),{slope:6}))break
-    along(['villa_a','villa_b'],230,[8,44],{chance:.45,slope:4.6})
     // Two lights: one over the harbour, one at the finish. Take the outermost
     // ground on the seaward side that is level enough to build on.
     for(const [d0,dir] of [[1560,-1],[LENGTH-90,-1]]){
       search:for(let k=0;k<20;k++)for(let l=-46;l<-(edge+8);l+=3)if(!busy(d0+k*12*dir)&&add('lighthouse',d0+k*12*dir,l,{slope:7}))break search
     }
-    if(out.filter(o=>o.name==='lighthouse').length<2)for(const d of [1560,LENGTH-90])if(!out.some(o=>o.name==='lighthouse'&&Math.abs(o.d-d)<400))for(let l=edge+9;l<90;l+=4)if(add('lighthouse',d,l,{slope:7}))break
+    if(out.filter(o=>o.name==='lighthouse').length<2)for(const d of [1560,LENGTH-90])if(!out.some(o=>o.name==='lighthouse'&&Math.abs(o.d-d)<400))for(let l=edge+9;l<90;l+=4)if(add('lighthouse',d,l,{slope:8}))break
+    roadside([300,4470,10730],[1050,5400,9600],[120,4200,10500],1500)
+    street(['villa_a','villa_b','villa_c','bazaar'],[2.5,9],[1.5,6],2)
+    along(['villa_a','villa_b'],230,[8,44],{chance:.45,slope:4.6})
     for(const [a,b,n] of [[60,2000,26],[4100,4900,9],[10300,11950,20]] as const)for(let i=0;i<n;i++){
       const d=u(a,b),l=-u(95,300)
       if(terrainHeight(d,l)<-2.2)add('boat',d,l,{y:-.12,turn:spin(),scale:u(.8,1.25)})
@@ -97,11 +128,13 @@ export function landmarkSites(id=world.id):Site[]{
   }
   if(id==='forest'){
     add('mill',9420,edge+19,{slope:6})||add('mill',9400,-(edge+19),{slope:6})
+    roadside([260,4700,9300],[620,5200,8300],[90,9250],1900)
     street(['cabin_a','logs','cabin_a'],[8,18],[3,10])
     along('cabin_a',410,[9,20],{chance:.7,slope:4.2});along('logs',330,[1.4,4],{chance:.5,slope:1.6})
   }
   if(id==='snow'){
     search:for(const d of [11700,11640,11580,11520])for(const s of [1,-1])if(add('station',d,s*(edge+17),{slope:9}))break search
+    roadside([330,7500,11480],[640,6200],[180,6700,11400],2300)
     street(['house_a','cabin_a','house_a'],[7,16],[2,9])
     along('cabin_a',520,[10,42],{chance:.6,slope:4.4});along('logs',470,[2,6],{chance:.4,slope:1.8})
     along('pole',50,[2.5,3],{sides:[1],chance:.97,town:true,slope:4});along('pylon',260,[46,47],{sides:[-1],slope:9})
@@ -168,7 +201,7 @@ export function readKit(data:ArrayBuffer):Map<string,T.BufferGeometry>{
   }
   return out
 }
-const FAR:Record<string,number>={turbine_tower:3600,turbine_rotor:3600,tower_a:3000,tower_b:3000,tower_c:3000,lighthouse:3000,pylon:1800,saguaro_a:900,saguaro_b:700,saguaro_c:500,logs:500,pole:900}
+const FAR:Record<string,number>={tower_a:3000,tower_b:3000,tower_c:3000,faisal:3600,kiln:2600,fort:2400,mosque_a:1900,mosque_b:1900,lighthouse:3000,pylon:1800,poplar_a:900,poplar_b:900,blossom:700,flag:700,milestone:160,jingle:650,dhaba:900,bazaar:1100,turbine_rotor:3600}
 export class Landmarks{
   root=new T.Group();list:{mesh:T.InstancedMesh;sites:{d:number;m:T.Matrix4}[];far:number;near:number;name:string}[]=[]
   tile=NaN;rotors:{at:T.Vector3;yaw:number;phase:number;speed:number}[]=[];boats:{at:T.Vector3;yaw:number;scale:number}[]=[]
@@ -233,7 +266,6 @@ export class Landmarks{
 }
 const here=new T.Vector3(),one=new T.Vector3(),turn=new T.Euler(),pose=new T.Matrix4()
 export async function loadLandmarks(u:any):Promise<Landmarks|{root:T.Group;update():void}>{
-  if(original)return {root:new T.Group(),update(){}}
   const response=await binary('./models/landmarks-'+world.id+'.glb')
   if(!response.ok)throw Error('Could not load the landmarks for '+world.name)
   return new Landmarks(readKit(await response.arrayBuffer()),u)

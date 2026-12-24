@@ -15,7 +15,7 @@ import {profiles} from '../src/fidelity.js'
 import {WorkTimer} from '../src/driving-resolution.js'
 import {cartography} from '../src/chart.js'
 import {Trial} from '../src/trial.js'
-import {loadFunivia} from '../src/funivia.js'
+import {loadMalamjabba} from '../src/malamjabba.js'
 import {loadVillages} from '../src/villages.js'
 import {TextureLoader,Texture} from 'three'
 
@@ -49,14 +49,14 @@ window.HTMLCanvasElement.prototype.getContext=function(kind){
 }
 TextureLoader.prototype.loadAsync=async()=>new Texture()
 globalThis.fetch=async p=>new Response(await readFile(new URL('../public/'+p,import.meta.url)))
-const {Strada}=await import('../src/main.js')
+const {Shahrah}=await import('../src/main.js')
 const u=new LightRig({}).u
 const villages=await loadVillages(u)
-const funivia=await loadFunivia(u)
+const malamjabba=await loadMalamjabba(u)
 const empty=()=>{}
 function fakeGame(){
   return {
-    canvas:{clientWidth:1920,clientHeight:1200},rig:new LightRig({}),look:new Glance(),data:{},cockpit:{repair:empty},villages,funivia,
+    canvas:{clientWidth:1920,clientHeight:1200},rig:new LightRig({}),look:new Glance(),data:{},cockpit:{repair:empty},villages,malamjabba,
     resize:empty,crashes:{reset:empty,impact:empty},trails:{reset:empty},leaves:{reset:empty},
     nature:{density:1},draw:()=>{ops.draw++},refine:empty,
     setFidelity:Renderer.prototype.setFidelity,u,sunCache:{},
@@ -68,7 +68,7 @@ function fakeGame(){
 }
 function app(){
   saved.clear()
-  const a=new Strada()
+  const a=new Shahrah()
   a.ready=true
   a.game=fakeGame()
   a.workTimer=new WorkTimer({getExtension:()=>null})
@@ -157,7 +157,9 @@ test('Menus restore selection and keep controller settings, paint, units and vie
   assert.equal(m.page,'pause')
   assert.equal(m.index,1)
   await m.act('settings')
-  assert.equal(a.prefs.imperial,true)
+  assert.equal(a.prefs.imperial,false)
+  assert.equal(a.game.cockpit.imperial,false)
+  await m.act('set-imperial')
   assert.equal(a.game.cockpit.imperial,true)
   for(const k of ['imperial','vibration','hands','motion','traffic','fps'])await m.act('set-'+k)
   // One step back from Chase is Cinematic, two is Cockpit.
@@ -176,7 +178,7 @@ test('Menus restore selection and keep controller settings, paint, units and vie
   assert.equal(s.d,8000)
   assert(!m.page&&a.prefs.vibration)
   assert.equal(a.game.camIndex,4)
-  const restored=new Strada()
+  const restored=new Shahrah()
   assert.deepEqual(restored.prefs,a.prefs)
   uniqueIds()
 })
@@ -192,7 +194,7 @@ test('Settings apply and persist every draw distance and return to automatic res
     assert.equal(g.sunCache.resolution,view.shadow)
     assert.equal(g.cubeTarget.width,view.probe)
     assert.equal(g.u.sight.value,view.sight)
-    assert.equal(new Strada().prefs.quality,profiles.indexOf(view))
+    assert.equal(new Shahrah().prefs.quality,profiles.indexOf(view))
   }
 })
 test('Adaptive Ultra keeps the long view in motion and returns to a full sample for photos',async()=>{
@@ -220,7 +222,7 @@ test('Adaptive Ultra keeps the long view in motion and returns to a full sample 
   a.action('pause')
   await m.act('settings')
   await m.act('set-dynamic')
-  assert.equal(new Strada().prefs.dynamic,false)
+  assert.equal(new Shahrah().prefs.dynamic,false)
   assert.equal(g.scale,ultra.scale)
 })
 test('Throttle, side looks and paused state never leak across a menu change',()=>{
@@ -291,7 +293,7 @@ test('The timing board shows the correct sectors, keeps the old rival and restor
   assert(document.querySelector('tfoot').textContent.includes('10:48.'))
   assert(document.querySelector('.ideal'))
   assert(!document.querySelector('.recordNote'))
-  const reopened=new Strada()
+  const reopened=new Shahrah()
   assert.deepEqual(reopened.sectors.best,a.sectors.best)
   await m.act('back')
   assert.equal(m.page,'finish')
@@ -311,7 +313,7 @@ test('The timing board shows the correct sectors, keeps the old rival and restor
   a.action('pause')
   await m.act('splits')
   const row=document.querySelector('tbody tr').textContent
-  assert(row.includes('Passo delle Aquile')&&row.includes('mph'))
+  assert(row.includes('Khunjerab Pass')&&row.includes('km/h'))
   assert.equal(document.querySelectorAll('tbody tr').length,1)
   assert.deepEqual(a.sectors.best,reopened.sectors.best.map((b,i)=>i===1?a.sectors.best[1]:b))
   uniqueIds()
@@ -328,15 +330,15 @@ test('Saved drives resume at rest without overriding the car, time trials or a n
   assert.equal(a.journey.saved,4512)
   s.hitTimer=0;s.wrecked=true;a.journey.checkpoint(s,true)
   assert.equal(a.journey.saved,4512)
-  const b=new Strada()
+  const b=new Shahrah()
   b.ready=true;b.game=fakeGame();b.applyPrefs();b.menu.close()
   assert.equal(b.journey.option(b.state),4512)
   await b.select(1)
   b.action('pause')
-  assert(document.querySelector('[data-action=bookmark]').textContent.includes('2.8 mi'))
+  assert(document.querySelector('[data-action=bookmark]').textContent.includes('4.5 km'))
   await b.menu.act('route')
   await b.menu.act('bookmark')
-  assert(b.menu.root.textContent.includes('Bosco Verde'))
+  assert(b.menu.root.textContent.includes('Naltar Forest'))
   await b.menu.act('bookmarkNow')
   assert(!b.menu.page)
   assert.equal(b.state.d,4512)
@@ -354,7 +356,7 @@ test('Saved drives resume at rest without overriding the car, time trials or a n
   b.restart()
   b.state.started=true;b.state.d=19004;b.journey.checkpoint(b.state)
   b.state.finished=true;b.journey.finish(b.state)
-  assert.equal(new Strada().journey.saved,0)
+  assert.equal(new Shahrah().journey.saved,0)
 })
 
 test('The paddle setting handles both keyboard and controller and keeps rear view available',async()=>{
@@ -417,18 +419,18 @@ test('The three garage orders persist independently, with both directions and pe
     assert.equal(m.index,id)
     uniqueIds()
   }
-  const b=new Strada()
+  const b=new Shahrah()
   assert.deepEqual(b.prefs.designs.slice(0,3),[[1,2,1],[2,2,1],[3,2,1]])
   await m.act('car-1')
   await m.act('workshop')
   await m.act('factory')
   assert.deepEqual(a.game.car.order,[0,0,0])
   assert.equal(a.game.car.tint,lineup[1].tint)
-  assert.deepEqual(new Strada().prefs.designs.slice(0,3),[[1,2,1],[0,0,0],[3,2,1]])
+  assert.deepEqual(new Shahrah().prefs.designs.slice(0,3),[[1,2,1],[0,0,0],[3,2,1]])
 })
 test('Paint, trim and wheel preferences reject malformed storage fields',()=>{
-  saved.set('meridian-settings',JSON.stringify({paints:['map',null,7],designs:[[2,1,-1],{},['2',100,2]]}))
-  const p=new Strada().prefs
+  saved.set('shahrah-settings',JSON.stringify({paints:['map',null,7],designs:[[2,1,-1],{},['2',100,2]]}))
+  const p=new Shahrah().prefs
   assert.deepEqual(p.paints.slice(0,3),[lineup[0].tint,lineup[1].tint,7])
   assert.deepEqual(p.designs.slice(0,3),[[2,1,0],[0,0,0],[0,0,2]])
 })
@@ -591,14 +593,14 @@ test('Minimal instruments and the accessible speed text survive camera changes a
   assert(h.root.classList.contains('compact'))
   m.close()
   s.vel=64;h.update(s,100,60)
-  assert.equal(by('speed').textContent,'143')
-  assert.equal(by('units').textContent,'mph')
+  assert.equal(by('speed').textContent,'230')
+  assert.equal(by('units').textContent,'km/h')
   assert(by('speedFace').innerHTML.includes('<path'))
   for(let i=0;i<4;i++)a.action('camera')
   assert(h.root.querySelector('.instruments').hidden)
   a.action('camera')
   assert(!h.root.querySelector('.instruments').hidden)
-  const next=new Strada()
+  const next=new Shahrah()
   assert.equal(next.prefs.layout,1)
   uniqueIds()
 })
@@ -667,9 +669,9 @@ test('The setup screen edits conditions, mode and environment, and Start opens t
   await m.act('up-weather');assert.equal(a.prefs.weather,before+1)
   await m.act('up-weather',-1);await m.act('up-sky',-1);assert.equal(a.prefs.sky,5)
   await m.act('up-world');assert.equal(a.setup.world,'highway')
-  assert(m.root.textContent.includes('Meridian 9')&&m.root.textContent.includes('Load and drive'))
+  assert(m.root.textContent.includes('M-1 Motorway')&&m.root.textContent.includes('Load and drive'))
   assert(m.root.querySelector('.placeShot').getAttribute('src').includes('highway'))
-  await m.act('up-world',-1);assert.equal(a.setup.world,'passo')
+  await m.act('up-world',-1);assert.equal(a.setup.world,'karakoram')
   for(const mode of ['race','trial'])  {await m.act('up-mode');assert.equal(a.setup.mode,mode)}
   await m.act('up-mode',-1);await m.act('launch')
   assert(!m.page&&a.state.competing&&!a.challenge)

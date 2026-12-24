@@ -16,14 +16,18 @@ export const profiles=Object.freeze([
   preset('X-High', 1.067,5120000, .763,  384,1.14, 3072,  1.18,  1250,625,1082,102,31.0,282,  1.58),
   preset('Ultra',  1.17, 6720000, .875,  512,1.28, 3840,  1.38,  1410,709,1235,126,37.5,336,  1.83)
 ])
+// Auto on a phone. The screen is small, so shorten the view and lighten each
+// extra pass first. Dynamic resolution then works between 0.17 and 0.56 MP.
+export const phone=preset('Auto',0, 560000, .30, 128,.42, 1024,  .4,     600,387, 380, 22,8,  80,    .55)
+export const viewFor=(index,handheld)=>handheld&&!index?phone:profiles[index]||profiles[0]
 export const qualityNames=profiles.map(q=>q.label)
-export function pixelBudget(index,adaptive,parked,dynamic=index===0){
-  const view=profiles[index]||profiles[0]
+export function pixelBudget(index,adaptive,parked,dynamic=index===0,handheld=false){
+  const view=viewFor(index,handheld)
   const ceiling=view.scale||1
   const driving=dynamic&&!parked
   const scale=driving?Math.min(ceiling,adaptive):ceiling
   let mirrorScale=view.mirror||(scale>.93?.463:.354)
-  if(parked&&index!==1)mirrorScale=Math.max(mirrorScale,.712)
+  if(parked&&index!==1&&view!==phone)mirrorScale=Math.max(mirrorScale,.712)
   // A wet road only samples the low frequencies of the reflection.
   // Scale this pass separately while protecting the finest preset at rest.
   if(driving&&scale<1)mirrorScale=Math.min(mirrorScale,.219+scale*.363)

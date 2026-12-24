@@ -13,10 +13,17 @@
 | 8 | Audio | Built, not checked by ear |
 | 9 | Performance and endurance | Measured, see RENDERING_AND_PERFORMANCE |
 | 10 | Deployment | Configured, not deployed |
+| 11 | Pakistani identity, motorbikes, horn, offline files, phone profile | Built, phones only emulated |
 
 **Next, in order**
 1. Playtest by people: handling per car, medal scores, sound balance.
-2. Real devices: gamepad, phone, Firefox, Safari.
+2. Real phone testing, Android and iPhone. Then gamepad, Firefox, Safari.
 3. Shorter first load: compile fewer shaders before the first frame.
 4. More places per world, and solid roadside objects in open worlds.
-5. Decide whether private drive is worth hosting.
+
+**Later, when scaling**
+- [ ] Multiplayer. The upstream private drive for two needs a server and is off.
+- [ ] More cities.
+- [ ] Cheat codes in the style of GTA Vice City.
+- [ ] People: pedestrians in towns.
+- [ ] A true open world: U-turns, junctions and side roads. The road model has one road and one direction today.

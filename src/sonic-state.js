@@ -1,4 +1,4 @@
-import {voiceOf,donorOf} from './vehicles/roster.ts'
+import {voiceOf,donorOf,bikeOf} from './vehicles/roster.ts'
 import {binary} from './asset.js'
 import {setup} from './chassis.js'
 import {advanceWiper} from './cockpit-weather.js'
@@ -91,6 +91,8 @@ export class SonicState{
   weather(s,camera){
     const p=this.packet,t=s.time??0
     // Prime the right microphone even before the first audio gesture.
+    // A rider has no cabin round them. Their seat is an outside camera.
+    if(camera===4&&bikeOf(s.carId))camera=2
     p[14]=camera===4?1:0
     p[19]=listenerGain[camera]??1
     p[34]=camera===2?.674:camera===3?1:0
@@ -145,7 +147,7 @@ export class SonicState{
     const fraction=s.shiftLength>0?s.shift/s.shiftLength:0
     const cfg=setup[s.carId]
     p[0]=clamp(s.rpm,600,cfg.redline+200)
-    p[1]=back?(s.reverseHold>.39?s.brake:0):s.throttle
+    p[1]=back?(s.reverseHold>.2?s.brake:0):s.throttle
     p[2]=s.driveLoad
     p[3]=speed
     p[4]=s.slip

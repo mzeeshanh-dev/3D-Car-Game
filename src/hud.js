@@ -134,7 +134,7 @@ export class HUD{
     this.root.classList.toggle('rolling',s.started)
     this.expire(now)
     if(now>=this.nextMap){
-      // The Corsa and Falco show the route on their passenger-side
+      // The Shaheen and Baaz show the route on their passenger-side
       // display. Keep the HUD map on the classic car and on narrow views
       // where the in-dash display is outside the camera's field of view.
       const onDash=!this.dialVisible&&![2,3,4].includes(s.carId)&&this.wideCabin.matches

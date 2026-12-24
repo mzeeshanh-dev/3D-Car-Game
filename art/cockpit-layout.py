@@ -1,7 +1,7 @@
 """Build the editable instrument sample after packing all four game meshes.
 
 The instrument lettering uses editable Bézier splines from the game's original
-Officina drawings. Every face reads commands captured by tools/cockpit-layout.mjs
+Workshop drawings. Every face reads commands captured by tools/cockpit-layout.mjs
 from the same telemetry, route and graduation code as the running game.
 """
 import bmesh
@@ -93,7 +93,7 @@ def engraved_label(panel,annotation,sx,sy,body,weight,style):
     paths=_type_paths[style['family']]
     origin,pitch,shear,stroke=(style[k] for k in ('origin','tracking','shear','stroke'))
     size=panel.X.length*style['width']*sx,panel.Y.length*style['height']*sy
-    shape=bpy.data.curves.new('Officina | '+body,'CURVE')
+    shape=bpy.data.curves.new('Workshop | '+body,'CURVE')
     shape.dimensions='3D'
     shape.twist_mode='Z_UP'
     shape.resolution_u=6
@@ -313,7 +313,7 @@ def studio_instruments(data):
         sample=data['cars'][index]
         coll=bpy.data.collections.new('Instruments | '+NAMES[index])
         bpy.data.collections[NAMES[index]].children.link(coll)
-        vector=bpy.data.collections.new('Officina | '+NAMES[index])
+        vector=bpy.data.collections.new('Workshop | '+NAMES[index])
         coll.children.link(vector)
         _type_layer[coll.name]=vector
         coll['sample_kmh']=sample['speed']

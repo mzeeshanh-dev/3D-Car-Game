@@ -131,16 +131,18 @@ test('The single sign atlas has isolated gutters and outlines for every characte
   }
   const oldDoc=globalThis.document,oldPath=globalThis.Path2D
   let glyphs=0
-  const c={fill(path){if(path)glyphs++}}
+  const drawn=[]
+  const c={fill(path){if(path)glyphs++},measureText:t=>({width:t.length*.1}),fillText:t=>drawn.push(t)}
   for(const method of ['beginPath','moveTo','lineTo','arc','arcTo','bezierCurveTo','closePath',
-    'roundRect','fillRect','translate','scale','save','restore','stroke'])c[method]=()=>{}
+    'roundRect','fillRect','translate','scale','save','restore','stroke','rotate'])c[method]=()=>{}
   try{
     globalThis.document={createElement:()=>({getContext:()=>c})}
     globalThis.Path2D=class{constructor(path){assert.match(path,/^M/)}}
     const atlas=signage()
     assert.equal(atlas.image.width,atlasSize)
     assert.equal(atlas.image.height,atlasSize)
-    assert(glyphs>100)
+    assert(glyphs>40)
+    assert(drawn.some(t=>/[\u0600-\u06ff]/.test(t)),'signs carry Urdu')
     atlas.dispose()
   }finally{
     if(oldDoc===undefined)delete globalThis.document

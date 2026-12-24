@@ -70,7 +70,7 @@ function wingMesh(type,u,{mesh,joints}){
     uniforms:{...u,joint:{value:joints}},vertexShader,fragmentShader,side:T.DoubleSide
   })
   const birds=new T.InstancedMesh(mesh,material,12)
-  birds.name=type?'Aquila reale':'Gabbiano'
+  birds.name=type?'Golden eagle':'Gull'
   birds.layers.set(6)
   birds.renderOrder=22
   birds.frustumCulled=false
@@ -93,14 +93,14 @@ function flights(){
 }
 
 export async function loadWings(u){
-  const response=await binary('./models/ali.bin')
+  const response=await binary('./models/wingset.bin')
   if(!response.ok)throw Error('Could not read the bird meshes')
   const buf=await response.arrayBuffer()
   if(new DataView(buf).getUint32(0,true)!==0x31494c41)throw Error('Unknown plumage data')
   const gull=model(buf,4),eagle=model(buf,gull.next)
   if(eagle.next!==buf.byteLength)throw Error('Inconsistent bird stream')
   const root=new T.Group(),birds=[wingMesh(0,u,gull),wingMesh(1,u,eagle)]
-  root.name='Lago di Sera / On the wing'
+  root.name='Attabad Lake / On the wing'
   root.add(...birds)
   const paths=flights()
   const p=new T.Vector3(),back=new T.Vector3(),right=new T.Vector3(),up=new T.Vector3()

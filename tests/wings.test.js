@@ -3,12 +3,12 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import * as T from 'three'
 import {loadWings} from '../src/wings.js'
-import {loadFunivia} from '../src/funivia.js'
+import {loadMalamjabba} from '../src/malamjabba.js'
 import {roadPoint,heading,terrainHeight} from '../src/route.js'
 
 const original=globalThis.fetch
 globalThis.fetch=async p=>new Response(await readFile(new URL('../public/'+p,import.meta.url)))
-const flock=await loadWings({}),lift=await loadFunivia({})
+const flock=await loadWings({}),lift=await loadMalamjabba({})
 globalThis.fetch=original
 lift.root.updateMatrixWorld()
 const matrix=new T.Matrix4(),p=new T.Vector3(),v=new T.Vector3(),prev=new T.Vector3()

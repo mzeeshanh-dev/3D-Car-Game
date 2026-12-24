@@ -52,7 +52,7 @@ export async function inspectDrive({steps,scale,details=false,variant='base',fix
       }
       if(o===g.sky)return 'sky'
       if(o===g.basin.root)return 'basin'
-      if(o===g.riva.root)return 'coast'
+      if(o===g.satpara.root)return 'coast'
       if(o===g.ivy.root||o===g.sprigs.root||o===g.understory.root)return 'detail'
     }
     return 'others'

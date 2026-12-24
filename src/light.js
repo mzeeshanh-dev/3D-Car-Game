@@ -8,7 +8,7 @@ import {world,original} from './world/active.ts'
 import {timePresets,weatherPresets} from './world/conditions.ts'
 import {worldDefines,conditionsGLSL} from './world/shading.ts'
 
-export const surfaceFiles=['weather','chip','fields','beads','bark','schist','slate','groves','treeline.webp','luce.webp','tramonto.webp','aretes.webp']
+export const surfaceFiles=['weather','chip','fields','beads','bark','schist','slate','groves','treeline.webp','skyday.webp','skydusk.webp','skypeaks.webp']
 export async function fetchMaps(names,onLoad,images){
   const items=await Promise.all(names.map(async n=>{
     const f=n.includes('.')?n:n+'.png'
@@ -16,7 +16,7 @@ export async function fetchMaps(names,onLoad,images){
     const key=f.split('.')[0]
     t.name=key
     t.wrapS=t.wrapT=T.RepeatWrapping
-    if(['luce','tramonto','aretes'].includes(key))t.wrapT=T.ClampToEdgeWrapping
+    if(['skyday','skydusk','skypeaks'].includes(key))t.wrapT=T.ClampToEdgeWrapping
     if(['weather','chip'].includes(key))t.anisotropy=4
     if(['bark','schist','slate'].includes(key))t.anisotropy=2
     onLoad?.()
@@ -182,8 +182,8 @@ float hash21(vec2 p){
 }
 `
 export const skyFunctions=/*glsl*/`
-uniform sampler2D luce,tramonto,aretes,lagoMap;
-uniform mat4 lagoVP;
+uniform sampler2D skyday,skydusk,skypeaks,attabadMap;
+uniform mat4 attabadVP;
 uniform float seaGate,cloudAmount;
 const float itau=.15915494309;
 vec3 air(vec3 d,float u){
@@ -199,8 +199,8 @@ vec3 air(vec3 d,float u){
   float s2=s*s,s4=s2*s2,s8=s4*s4,s16=s8*s8;
   float shoulder=s16*s16;
   float solar=shoulder*shoulder;
-  vec3 volume=textureLod(luce,uv,.886*passId).rgb;
-  vec3 paths=textureLod(tramonto,uv,.886*passId).rgb;
+  vec3 volume=textureLod(skyday,uv,.886*passId).rgb;
+  vec3 paths=textureLod(skydusk,uv,.886*passId).rgb;
   volume*=cloudAmount;
   float strength=min(volume.r,volume.b);
   float high=paths.b*min(1.,cloudAmount*1.2);
@@ -264,11 +264,11 @@ vec3 mountain(vec3 d,float u,float angle,vec3 sky){
   float sea=seaGate*smoothstep(-.86,.513,-d.x+max(0.,d.z)*.18);
   float relief=.947*HORIZON_H/(1.+sea*sea*(3.74+1.62*cosSun));
   vec2 suv=vec2(ua,(angle/relief+.051)/.47);
-  vec4 mountain=textureLod(aretes,suv,passId*.75+.03);
+  vec4 mountain=textureLod(skypeaks,suv,passId*.75+.03);
   // Resolve the cold snow flutes against the warmer western faces.
   // Limit local contrast to solid texels so a distant ridge never gains
   // a fringe where it meets the sky.
-  vec4 broad=textureLod(aretes,suv,1.71+passId*.55);
+  vec4 broad=textureLod(skypeaks,suv,1.71+passId*.55);
   vec3 ridge=mountain.rgb+clamp(mountain.rgb-broad.rgb,vec3(-.133),vec3(.133))*(.524*broad.a);
   float summit=smoothstep(.044,.193,suv.y*.47-.051);
   float lit=dot(ridge,vec3(.211,.714,.075));
@@ -308,17 +308,17 @@ vec3 atmosphere(vec3 d){
   c=mix(c,fogTint(d),sat(fogDensity*62.)*(1.-smoothstep(.02,.62,d.y)*.72));
   return c;
 }
-uniform sampler2D onda;
+uniform sampler2D ripple;
 vec3 lake(vec3 d,vec3 camera){
   float t=-camera.y/min(-.0001,d.y);
   vec2 p=camera.xz+d.xz*t;
   // Decimetre chop travels on a larger swell. Integer repeats over the
   // clock cycle keep the wave phase continuous on long drives.
   float epoch=clock/2048.;
-  vec4 swell=texture2D(onda,p/48.-vec2(36.,83.)*epoch);
-  vec2 chop=texture2D(onda,p/13.+vec2(55.,-122.)*epoch).ba-.5;
+  vec4 swell=texture2D(ripple,p/48.-vec2(36.,83.)*epoch);
+  vec2 chop=texture2D(ripple,p/13.+vec2(55.,-122.)*epoch).ba-.5;
   vec4 gust=texture2D(fields,p*.00352-vec2(7.,18.)*epoch);
-  vec2 cap=texture2D(onda,mat2(.844,.536,-.536,.844)*p/5.33-vec2(57.,196.)*epoch).ba-.5;
+  vec2 cap=texture2D(ripple,mat2(.844,.536,-.536,.844)*p/5.33-vec2(57.,196.)*epoch).ba-.5;
   float turbulence=.61+.69*smoothstep(.22,.783,gust.b)+rainCloud*.52;
   vec2 ripples=(swell.rg-.5)*.216+turbulence*(.168*chop+.102*cap);
   // Unresolved short crests disappear into the longer onshore swell.
@@ -331,8 +331,8 @@ vec3 lake(vec3 d,vec3 camera){
   float pitch=log(.028-d.y);
   vec2 quarter=vec2(atan(d.x,-d.z)*itau,pitch);
   vec2 bearing=camera.xz*vec2(.00018,.00014);
-  vec4 swellFar=textureLod(onda,quarter*vec2(2.,.241)+bearing+vec2(-1.,4.)*epoch,.18+.61*passId)-.5;
-  vec4 crest=textureLod(onda,quarter*vec2(5.,.448)+bearing.yx*2.-vec2(4.,-7.)*epoch,.241+.53*passId)-.5;
+  vec4 swellFar=textureLod(ripple,quarter*vec2(2.,.241)+bearing+vec2(-1.,4.)*epoch,.18+.61*passId)-.5;
+  vec4 crest=textureLod(ripple,quarter*vec2(5.,.448)+bearing.yx*2.-vec2(4.,-7.)*epoch,.241+.53*passId)-.5;
   vec2 run=swellFar.ba*.54+crest.ba*.46;
   vec2 seaFace=distant*(swellFar.rg*.028+run*.072);
   ripples+=seaFace;
@@ -347,7 +347,7 @@ vec3 lake(vec3 d,vec3 camera){
   tint=mix(tint,tint*vec3(.91,.649,.737),dusk);
   float caustic=(gust.x-.5)*.235+(banding.g-.5)*.237+(swell.g-.5)*.108;
   vec3 water=tint*(1.+caustic);
-  vec4 hit=lagoVP*vec4(p.x,0.,p.y,1.);
+  vec4 hit=attabadVP*vec4(p.x,0.,p.y,1.);
   vec2 spot=hit.xy/hit.w*.5+.5;
   float reach=1.-smoothstep(1483.,5370.,t);
   float mask=min(min(spot.x,spot.y),min(1.-spot.x,1.-spot.y));
@@ -356,9 +356,9 @@ vec3 lake(vec3 d,vec3 camera){
   // are filtered together to keep luminous water visible between masts.
   vec2 uv=spot+distortion+seaFace*vec2(.053,.151);
   vec2 widthUV=vec2(.00161,.00424)*distant;
-  vec4 remote=texture2D(lagoMap,uv)*.438;
-  remote+=texture2D(lagoMap,uv+widthUV)*.281;
-  remote+=texture2D(lagoMap,uv-widthUV)*.281;
+  vec4 remote=texture2D(attabadMap,uv)*.438;
+  remote+=texture2D(attabadMap,uv+widthUV)*.281;
+  remote+=texture2D(attabadMap,uv-widthUV)*.281;
   vec3 shore=remote.rgb/max(remote.a,.21);
   float reflectivity=remote.a*step(.01,hit.w)*smoothstep(0.,.056,mask);
   vec3 reflection=mix(sky,shore,reflectivity);

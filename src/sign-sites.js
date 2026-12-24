@@ -1,4 +1,4 @@
-// Passo Sera route survey. Distances are even so each fixture belongs to
+// Karakoram Highway route survey. Distances are even so each fixture belongs to
 // exactly one road strip, including at a streaming boundary.
 import {LENGTH,STAGE,roadPoint,curve,heading,bridges,towns,tunnels,altitude,terrainHeight,ranges,clamp,EXTRA,sections} from './route.js'
 import {original} from './world/active.ts'
@@ -15,12 +15,12 @@ const warningSites=new Map([[7374,7384],[16732,16792]])
 // chevrons move past the enamel name plate, preserving its sight line.
 const markerSites=new Map([
   [16730,16738],[16744,16752],[16758,16766], // high-pass tunnel wing
-  [17822,17828],[17836,17840],[17850,17854], // Viadotto delle Aquile
+  [17822,17828],[17836,17840],[17850,17854], // Khunjerab viaduct
   [18158,18156], // flared coping at the far end of the deck
-  [22512,22520],[22526,22532] // Ponte della Torre
+  [22512,22520],[22526,22532] // the tower bridge
 ])
-// Let the low bumper camera see the Vallombrosa distance plate over
-// the guardrail and keep the Aquile chevron below the bridge name.
+// Let the low bumper camera see the Gulmit distance plate over
+// the guardrail and keep the Khunjerab chevron below the bridge name.
 const heightAdjustments=new Map([[7044,.32],[17828,-.082]])
 const outskirts=d=>ranges(d,tunnels,11)||ranges(d,bridges,26)||ranges(d,towns,7)
 const sectionAt=d=>Math.abs(d-Math.round(d/STAGE)*STAGE)

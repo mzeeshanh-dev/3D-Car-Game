@@ -1,3 +1,4 @@
+import {bikeOf} from './vehicles/roster.ts'
 import {asset} from './asset.js'
 import {engineBank,motorWorklet,MotorSynth} from './engine.js'
 import {AcousticCues} from './sonic-cues.js'
@@ -238,7 +239,7 @@ export class AudioDirector{
           await ac.audioWorklet.addModule('data:text/javascript;charset=utf-8,'+encodeURIComponent(motorWorklet))
         }
         if(ac!==this.ac)return
-        const node=this.motor=new AudioWorkletNode(ac,'verona',{
+        const node=this.motor=new AudioWorkletNode(ac,'cabin6',{
           numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],
           processorOptions:{bank:this.bank}
         })
@@ -308,7 +309,7 @@ export class AudioDirector{
     move(this.fx.gain,(this.pause?0:1.04)*p.sfx,t,.027)
     move(this.score.gain,p.music*(this.pause?.543:.492),t,.183)
     move(this.menu.gain,p.sfx*.691,t,.025)
-    this.perspective(this.cutaway?1:p.camera)
+    this.perspective(this.cutaway?1:p.camera===4&&bikeOf(state.carId)?2:p.camera)
     // Slider position .8 is the original mix.
     move(this.effects.gain,(p.effectVolume??.8)/.8,t,.03)
     this.levels()
@@ -401,7 +402,7 @@ export class AudioDirector{
     const prev=state.d,before=state.time
     const packet=state.sample(s,camera)
     if(!this.motorActive||this.ac.state!=='running')return
-    this.perspective(camera)
+    this.perspective(camera===4&&bikeOf(s.carId)?2:camera)
     this.cues.tailSpeed(this.cutaway?impactRate(s):1)
     this.motor?.port.postMessage(packet)
     this.simple?.set(packet)

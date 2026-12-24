@@ -4,13 +4,13 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {PerspectiveCamera,Vector3} from 'three'
 import {profiles} from '../src/fidelity.js'
-import {Riva} from '../src/riva.js'
-import {readRiva} from '../src/riva-records.js'
+import {Satpara} from '../src/satpara.js'
+import {readSatpara} from '../src/satpara-records.js'
 import {Landscape} from '../src/landscape.js'
 import {Nature,habitatData} from '../src/nature.js'
-import {falesiaData} from '../src/falesia.js'
-import {pietraData} from '../src/pietra.js'
-import {argineData} from '../src/argine.js'
+import {rakaposhiData} from '../src/rakaposhi.js'
+import {passuData} from '../src/passu.js'
+import {leveeData} from '../src/levee.js'
 import {roadPoint,CHUNK,heading,grade,LENGTH} from '../src/route.js'
 const online=globalThis.fetch
 const cached=new Map()
@@ -21,8 +21,8 @@ globalThis.fetch=async asset=>{
 }
 const u={playerPos:{value:new Vector3()}},land=new Landscape()
 const palette=await habitatData()
-const grove=new Nature(palette,u,land,await falesiaData(),await pietraData(),await argineData())
-const riva=new Riva(palette,u,await readRiva())
+const grove=new Nature(palette,u,land,await rakaposhiData(),await passuData(),await leveeData())
+const satpara=new Satpara(palette,u,await readSatpara())
 globalThis.fetch=online
 const camera=new PerspectiveCamera(50,1.77,.222,6600)
 const peaks=new Map(),moving=new Map(),means=new Float64Array(6),samples=new Uint16Array(6)
@@ -47,8 +47,8 @@ for(let d=0;d<=LENGTH;d+=step){
       grove.selectPass(0)
       let total=0
       const peak=all?peaks:moving
-      riva.update(grove,all,true,camera)
-      for(const root of [grove.root,riva.root])root.traverse(m=>{
+      satpara.update(grove,all,true,camera)
+      for(const root of [grove.root,satpara.root])root.traverse(m=>{
         if(!m.isInstancedMesh||!m.visible)return
         const n=m.count,budget=m.instanceMatrix.count
         assert(n<=budget)

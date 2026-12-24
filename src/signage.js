@@ -2,8 +2,10 @@ import {CanvasTexture} from 'three'
 import {kits} from './sign-kits.js'
 import {atlasSize,faces} from './sign-layout.js'
 import {roadType} from './sign-type.js'
+import {world} from './world/active.ts'
+import {urduNames} from './world/names.ts'
 
-const white='#faf9f4',ink='#0b1014',red='#c91a1e',amber='#ffbf13',blue='#08569b'
+const white='#faf9f4',ink='#0b1014',red='#c91a1e',amber='#ffbf13',blue='#08569b',green='#0a6b3b'
 
 function box(c,x,y,w,h,r,fill){
   c.beginPath()
@@ -110,17 +112,22 @@ function tunnel(c,sheet){
 
 function destination(c,sheet,name){
   const {h}=sheet
-  frame(c,sheet,.027,blue)
+  frame(c,sheet,.027,world.lanes>1?green:blue)
   // A single provincial shield, optical centre for each destination and
   // an unmistakable through arrow. The long pass name gets two lines.
   box(c,.115,.194,.408,.476,.037,white)
   box(c,.132,.211,.374,.442,.023,'#104577')
-  roadType(c,'SP',.319,.329,.152,.288,white,12)
-  roadType(c,'24',.319,.535,.164,.288,white,11)
-  const split=name.lastIndexOf(' ')
-  if(name.length>13&&split>0){
-    roadType(c,name.slice(0,split),1.405,h/2-.138,.207,1.56,white)
-    roadType(c,name.slice(split+1),1.405,h/2+.134,.207,1.56,white)
+  const [letter,number]=(world.road??'N 35').split(' ')
+  roadType(c,letter,.319,.329,.152,.288,white,12)
+  roadType(c,number,.319,.535,.164,.288,white,11)
+  const urdu=urduNames[name]
+  if(urdu){
+    // Urdu above, English below, as on NHA boards.
+    c.save();c.fillStyle=white;c.textAlign='center';c.textBaseline='middle';c.direction='rtl'
+    c.font='700 .27px "Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif'
+    const run=c.measureText?.(urdu).width||1
+    c.translate(1.405,h/2-.15);c.scale(Math.min(1,1.56/run),1);c.fillText?.(urdu,0,0);c.restore()
+    roadType(c,name,1.405,h/2+.16,.185,1.56,white)
   }else roadType(c,name,1.405,h/2,.238,1.575,white)
   polygon(c,[[2.426,.691],[2.426,.397],[2.278,.441],[2.488,.157],
     [2.698,.441],[2.55,.397],[2.55,.691]],white)
@@ -137,7 +144,7 @@ export function signage(){
   for(const {cell,kind,x,y,width,height,label,pad} of new Set(faces.filter(Boolean))){
     const sheet=kits[kind],{w,h}=sheet
     c.save()
-    c.fillStyle=kind==='chevron'?ink:kind==='speed'||kind==='warning'?red:kind==='distance'?white:blue
+    c.fillStyle=kind==='chevron'?ink:kind==='speed'||kind==='warning'?red:kind==='distance'?white:kind==='direction'&&world.lanes>1?green:blue
     c.fillRect(x,y,width,height)
     c.translate(x+pad,y+pad)
     c.scale((width-2*pad)/w,(height-2*pad)/h)
@@ -153,7 +160,7 @@ export function signage(){
     c.restore()
   }
   const t=new CanvasTexture(cn)
-  t.name='Segnali · reflective faces'
+  t.name='Signposts · reflective faces'
   t.anisotropy=4
   return t
 }

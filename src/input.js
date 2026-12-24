@@ -4,7 +4,7 @@ import {Feedback} from './feedback.js'
 
 const commands={
   Escape:'pause',KeyP:'photo',KeyH:'hud',KeyC:'camera',KeyV:'pilot',
-  KeyM:'sound',KeyN:'next',KeyF:'full',KeyR:'recover',KeyX:'upshift',KeyZ:'downshift',KeyT:'zoom',Tab:'map',F3:'overlay'
+  KeyM:'sound',KeyN:'next',KeyF:'full',KeyR:'recover',KeyX:'upshift',KeyZ:'downshift',KeyL:'horn',KeyT:'zoom',Tab:'map',F3:'overlay'
 }
 const directions={
   ArrowLeft:'left',ArrowRight:'right',ArrowUp:'throttle',ArrowDown:'brake',
@@ -12,7 +12,7 @@ const directions={
   KeyQ:'lookLeft',KeyE:'lookRight',KeyB:'back'
 }
 const menuKeys=new Set(['KeyG','Enter','Equal','Minus','NumpadAdd','NumpadSubtract'])
-const padButtons=['Space','Escape','KeyR','KeyC',null,null,null,null,'KeyP','Escape','KeyV',null,'ArrowUp','ArrowDown','ArrowLeft','ArrowRight']
+const padButtons=['Space','Escape','KeyR','KeyC',null,null,null,null,'KeyP','Escape','KeyV','KeyL','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']
 const deadZone=x=>Math.sign(x)*clamp((Math.abs(x)-.098)/.902,0,1)
 export class Input {
   constructor(app){
@@ -24,7 +24,7 @@ export class Input {
     this.feedback=new Feedback()
     this.readPads=true
     this.controller=false
-    this.values={turn:0,throttle:0,brake:0,hand:0,look:0,back:0}
+    this.values={turn:0,throttle:0,brake:0,hand:0,look:0,back:0,digital:false}
     const unlock=()=>app.audio.start()
     addEventListener('keydown',e=>{
       if(e.metaKey||e.ctrlKey||e.altKey||!app.ready||e.target?.closest?.('input,textarea,select,[contenteditable]'))return
@@ -112,6 +112,7 @@ export class Input {
     this.feedback.attach(app.prefs.vibration&&this.controller&&!app.menu.page?this.pad:null)
     for(const code of this.keys)apply(directions[code])
     this.deck.read(v)
+    v.digital=!this.controller&&!this.deck.sliding
     v.turn=clamp(v.turn,-1,1)
     v.look=clamp(v.look,-1,1)
     return v

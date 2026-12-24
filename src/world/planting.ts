@@ -18,7 +18,7 @@ interface Palette{
   offset:number
 }
 const palettes:Record<string,Palette>={
-  sand:{near:0,belt:0,far:0,species:()=>FIR,height:[8,12],rocks:.1,boulders:.05,scree:2,low:120,lowKind:r=>r<.36?SHRUB:r<.72?GRASS:SPURGE,meadow:.12,green:[1.35,1.75],rockHue:1.65,offset:2.2},
+  sand:{near:0,belt:0,far:0,species:()=>FIR,height:[8,12],rocks:.1,boulders:.05,scree:2,low:120,lowKind:r=>r<.36?SHRUB:r<.72?GRASS:SPURGE,meadow:.12,green:[1.35,1.75],rockHue:1.08,offset:2.2},
   plain:{near:.07,belt:.12,far:46,species:r=>r<.4?OAK:r<.6?MAPLE:BIRCH,height:[10,19],rocks:.02,boulders:0,scree:.5,low:330,lowKind:r=>r<.62?GRASS:r<.78?FLOWER:r<.9?SPURGE:SHRUB,meadow:.95,green:[.95,1.22],rockHue:1,offset:5},
   coast:{near:.1,belt:.16,far:60,species:(r,w)=>w>.3?(r<.75?FIR:OAK):r<.6?CYPRESS:r<.85?FIR:OAK,height:[9,17],rocks:.42,boulders:.2,scree:3,low:380,lowKind:r=>r<.3?SHRUB:r<.62?GRASS:r<.84?FLOWER:SPURGE,meadow:.8,green:[1,1.3],rockHue:1.06,offset:0},
   wood:{near:.82,belt:.95,far:205,species:r=>r<.56?FIR:r<.76?BIRCH:r<.9?OAK:MAPLE,height:[14,25],rocks:.34,boulders:.14,scree:3,low:470,lowKind:r=>r<.46?FERN:r<.66?SHRUB:r<.86?GRASS:SPURGE,meadow:.35,green:[.86,1.06],rockHue:.96,offset:0},

@@ -1,4 +1,4 @@
-// Runs inside its own process with MERIDIAN_WORLD set. Prints one JSON line.
+// Runs inside its own process with SHAHRAH_WORLD set. Prints one JSON line.
 import {createHash} from 'node:crypto'
 const route=await import('../../src/route.js')
 const {world,LENGTH,PAVE,roadPoint,heading,grade,terrainHeight,EXTRA}=route

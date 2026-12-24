@@ -1,10 +1,10 @@
 # Game design
 
-**Loop.** Pick a place, a car, the weather and a mode. Drive. See a result. Change one thing and go again.
+**Loop.** Pick a place, a car or motorbike, the weather and a mode. Drive. See a result. Change one thing and go again.
 
 | Mode | Goal | Rules |
 | --- | --- | --- |
-| Free drive | None | Traffic, cruise control, saved position |
+| Free drive | None | Traffic, cruise control, saved position, reverse, horn |
 | Road race | Beat five rivals to the end | Same physics for everyone, two difficulties |
 | Time trial | Beat the clock | Ghost of your best run, penalties for contact |
 | Checkpoint sprint | Reach ten gates | Each gate adds time worked out from the road ahead and its grip |

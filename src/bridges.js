@@ -1,4 +1,4 @@
-// I ponti del Passo Sera. All eleven spans are authored against the same
+// Bridges of the Karakoram Highway. All eleven spans are authored against the same
 // elevation, heading and bank survey as the drive. See art/Viaducts.blend.
 import * as T from 'three'
 import {binary} from './asset.js'
@@ -252,7 +252,7 @@ function unpackIndices(deltas){
 }
 export function readSurvey(buffer,material){
   const root=new T.Group()
-  root.name='I ponti'
+  root.name='Bridges'
   const view=new DataView(buffer)
   if(view.getUint32(0,true)!==0x35544e50)throw Error('Unsupported bridge mesh data')
   const count=view.getUint32(4,true)
@@ -333,10 +333,10 @@ export async function loadBridges(u,images){
     }),
     materialImage('bridges.webp',images)
   ])
-  atlas.name='Ponti / dressed masonry and weathering'
+  atlas.name='Bridges / dressed masonry and weathering'
   atlas.anisotropy=4
   const material=new T.ShaderMaterial({
-    name:'Ponti / civil works',
+    name:'Bridges / civil works',
     uniforms:{...u,crossings:{value:atlas}},
     vertexShader:bridgeVertex,fragmentShader:common+bridgeFragment,
     side:T.DoubleSide

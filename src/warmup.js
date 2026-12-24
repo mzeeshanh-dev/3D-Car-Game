@@ -28,7 +28,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0))
 // Texture upload and program linking are the two steps that can otherwise
 // stall the very first drive. No animation or frame is drawn in this stage.
 export async function warmDevice(g,progress,interior=false){
-  const r=g.r,trace=globalThis.__stradaBootTrace
+  const r=g.r,trace=globalThis.__shahrahBootTrace
   if(!r.compileAsync)return
   const scene=g.scene
   const [resolve,isolate,scatter,film,air]=g.optics.passes
@@ -140,6 +140,27 @@ export async function warmDevice(g,progress,interior=false){
   }
   await Promise.all([...Array.from({length:lanes},compile),upload()])
   trace?.('warmed')
+}
+// The same step for one vehicle picked later. The driver links on its own
+// threads, so the scene keeps moving. The proxies hold on to the programs.
+export async function linkVehicle(g,pair){
+  const r=g.r
+  if(!r.compileAsync||!r.extensions?.has?.('KHR_parallel_shader_compile'))return
+  pair.impact=g.crashes?impactPrograms([pair.car,pair.reflector],g.crashes):[]
+  const group=new T.Group()
+  group.children=gatherPrograms([pair.car,pair.reflector,...pair.impact])
+  const back=r.getRenderTarget()
+  let task
+  try{
+    r.setRenderTarget(g.mainTarget)
+    task=r.compileAsync(group,g.camera,g.scene)
+  }finally{r.setRenderTarget(back)}
+  await task
+  for(const proxy of group.children){
+    const program=r.properties?.get(proxy.material)?.currentProgram
+    program?.getUniforms()
+    program?.getAttributes()
+  }
 }
 export function loaderProgress(root,label,offline){
   const start=offline?.21:.03

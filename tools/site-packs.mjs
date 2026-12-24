@@ -10,12 +10,12 @@ import assert from 'node:assert/strict'
 const sets=[
   ['start',['0.car','pass.bin','pace.bin']],
   ['traffic',Array.from({length:6},(_,i)=>i+'-lite.car')],
-  ['scenery',['ali','argine','cascata','crinale','cronometro','falesia','funivia','ivy','lampglass','osservatorio',
-    'pietra','porto','rami','sottobosco','stella'].map(n=>n+'.bin')],
+  ['scenery',['wingset','levee','naltar','batura','timegate','rakaposhi','malamjabba','ivy','lampglass','deosai',
+    'passu','borith','boughs','jhaari','shangrila'].map(n=>n+'.bin')],
   ['settlements',['villages.bin']],
-  ['shores',['riva.bin']],
-  ['falco',['1.car']],
-  ['strale',['2.car']]
+  ['shores',['satpara.bin']],
+  ['baaz',['1.car']],
+  ['teer',['2.car']]
 ]
 export async function buildPacks(root){
   const files={},groups=[],content=new Map(),hints=[]
@@ -38,12 +38,12 @@ export async function buildPacks(root){
     groups.push(['./'+file,data.length,paths.length])
     total+=data.length
     transfers+=z.length
-    if(id!=='falco'&&id!=='strale')hints.push(file)
+    if(id!=='baaz'&&id!=='teer')hints.push(file)
   }
   const manifest={files,groups}
   const markup=[
-    '<script type="application/json" id="strada-packs">'+JSON.stringify(manifest)+'</script>',
-    ...[...hints,'models/cockpit.bin','models/tunnels.bin','models/bridges.bin','models/lago.bin'].map(name=>
+    '<script type="application/json" id="shahrah-packs">'+JSON.stringify(manifest)+'</script>',
+    ...[...hints,'models/cockpit.bin','models/tunnels.bin','models/bridges.bin','models/attabad.bin'].map(name=>
       '<link rel="preload" href="./'+name+'" as="fetch" crossorigin="anonymous" fetchpriority="low">')
   ]
   console.log('Geometry',Object.keys(files).length,'files in',groups.length,'bundles.',total,'to',transfers,'bytes')

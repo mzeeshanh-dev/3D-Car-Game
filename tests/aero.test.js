@@ -15,8 +15,8 @@ async function load(){
     return cars
   }finally{globalThis.fetch=original}
 }
-const cars=await load(),corsa=cars[0][0]
-const vehicle=(data=corsa)=>new Motor(data,{},'',0)
+const cars=await load(),shaheen=cars[0][0]
+const vehicle=(data=shaheen)=>new Motor(data,{},'',0)
 const uniforms=car=>car.shell.material.uniforms
 const pose=car=>Array.from(uniforms(car).wingPose.value)
 const pins=car=>Array.from(uniforms(car).wingPins.value)
@@ -25,7 +25,7 @@ const parked=[1,0,0,0],still=[0,0,0,0]
 const high={time:1,vel:51,brake:0}
 
 test('All garage choices reuse both linked programs and retain independent wing controls',()=>{
-  const player=cars.map(([body])=>new Motor(body,{},'',0,corsa))
+  const player=cars.map(([body])=>new Motor(body,{},'',0,shaheen))
   const original=player[0].material
   const panels=player.map(car=>new PanelDamage(car,null,new Vector4()))
   player[0].updateAero(high)
@@ -45,19 +45,20 @@ test('All garage choices reuse both linked programs and retain independent wing 
   for(const car of player)car.material.dispose()
 })
 
-test('Only the Corsa player shell receives active aero, without any extra meshes or attributes',()=>{
+test('Only the Shaheen player shell receives active aero, without any extra meshes or attributes',()=>{
   for(const data of cars.flat()){
     const car=vehicle(data),source=car.material.vertexShader
     assert.equal(car.shell.geometry,data.body)
     assert.deepEqual(Object.keys(data.body.attributes).sort(),['finish','normal','position'])
-    if(data===corsa){
+    if(data===shaheen){
       assert.equal(typeof car.updateAero,'function')
       assert.equal(car.children.length,6) // shell, four wheels and calipers
       assert.match(source,/vLocal\s*=\s*position;/)
       assert.match(source,/vFace\s*=\s*normal;/)
-      assert.match(source,/vNormal=.*aeroNormal/)
-      assert.match(source,/vWorld=.*aeroPoint/)
-      assert.match(source,/gl_Position=.*aeroPoint/)
+      assert.match(source,/bodyPoint=aeroPoint,bodyNormal=aeroNormal/)
+      assert.match(source,/vNormal=.*bodyNormal/)
+      assert.match(source,/vWorld=.*bodyPoint/)
+      assert.match(source,/gl_Position=.*bodyPoint/)
       assert.ok(data.wheel.attributes.position.count<first)
       assert.ok(data.calipers.position.length/3<first)
     }else{
@@ -195,7 +196,7 @@ test('Front damage preserves lift, a crushed mount jams it, repair restores trav
   const car=vehicle()
   car.updateAero(high)
   const extended=pose(car)
-  const original=corsa.body.attributes.position.array.slice()
+  const original=shaheen.body.attributes.position.array.slice()
   const damage=new PanelDamage(car,null,new Vector4())
   assert.equal(uniforms(car).wingPose,car.params.wingPose)
   assert.equal(uniforms(car).wingPins,car.params.wingPins)
@@ -214,7 +215,7 @@ test('Front damage preserves lift, a crushed mount jams it, repair restores trav
   car.updateAero(high)
   assert.deepEqual(pose(car),extended)
   damage.dispose()
-  assert.equal(car.shell.geometry,corsa.body)
-  assert.deepEqual(corsa.body.attributes.position.array,original)
+  assert.equal(car.shell.geometry,shaheen.body)
+  assert.deepEqual(shaheen.body.attributes.position.array,original)
   car.material.dispose()
 })

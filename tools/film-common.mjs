@@ -15,8 +15,8 @@ export const music={
   changes:'A 30-second excerpt was edited, faded and mixed with the engine and road sounds from Strada.'
 }
 export const credits=[music.line,music.source,music.license,music.changes].join('\n')
-export const title='Strada • Passo Sera — Verona Falco R'
-export const movie='Strada-Falco-R.mp4'
+export const title='Shahrah • Karakoram Highway — Cabin6 Baaz R'
+export const movie='Shahrah-Baaz-R.mp4'
 export function directory(id){
   assert(id&&/^[\w-]+$/.test(id),'Give a reel name')
   const dir=resolve('temp/film',id)
@@ -24,7 +24,7 @@ export function directory(id){
   return dir
 }
 export function audioSource(){
-  const file=resolve(process.env.STRADA_MUSIC||music.filename)
+  const file=resolve(process.env.SHAHRAH_MUSIC||music.filename)
   const checksum=createHash('sha256').update(readFileSync(file)).digest('hex')
   assert.equal(checksum,music.hash,'Expected original MP3 from '+music.source)
   return file
@@ -88,7 +88,7 @@ export function takes(dir){
   const note=join(dir,'pickup.json')
   const pickup=existsSync(note)?JSON.parse(readFileSync(note)):null
   if(pickup){
-    assert.equal(pickup.camera,'cambio')
+    assert.equal(pickup.camera,'shift')
     const cue=all.find(t=>t.name===pickup.camera)
     assert.equal(pickup.start,cue.start)
     assert.equal(pickup.count,cue.count)

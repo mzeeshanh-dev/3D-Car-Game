@@ -113,7 +113,7 @@ def studio_finish(k,index):
             bs.inputs['Anisotropic IOR Level'].default_value=.308
         bs.inputs['Metallic'].default_value=.91
         bs.inputs['Roughness'].default_value=.368 if k in (BRUSHED,ALLOY,TITANIUM,KNURL) else .273
-    elif k in (PIANO,PAINT,LOGO,CARBON,BLACK_ICE,VERDE,OXBLOOD,CERAMIC):
+    elif k in (PIANO,PAINT,LOGO,CARBON,BLACK_ICE,JADE,OXBLOOD,CERAMIC):
         bs.inputs['Coat Weight'].default_value=.537
         bs.inputs['Coat Roughness'].default_value=.142
         if k==CARBON:
@@ -139,7 +139,7 @@ def studio_finish(k,index):
     return m
 
 def studio_lighting():
-    sc.world=bpy.data.worlds.new('Sera • overcast studio')
+    sc.world=bpy.data.worlds.new('Evening • overcast studio')
     if bpy.app.version<(5,0,0):sc.world.use_nodes=True
     bg=sc.world.node_tree.nodes.get('Background')
     bg.inputs['Color'].default_value=(.508,.65,.771,1)
@@ -186,7 +186,7 @@ def studio_lighting():
     notes.write('The glass collection is hidden in solid view to expose the controls.\n')
     notes.write('Each Instruments collection contains a frozen sample of the live telemetry and route.\n')
     notes.write('The instant shown is saved on the collection as sample_kmh, sample_rpm and sample_gear.\n')
-    notes.write('Each Officina layer contains the instrument lettering as editable Bézier paths.\n')
+    notes.write('Each Workshop layer contains the instrument lettering as editable Bézier paths.\n')
     notes.write('The matching plain-text copies in Instruments are hidden for reference.\n')
     notes.write('The sample uses simplified fills. The browser animates each dial and draws the live map.\n')
     notes.write('Run node tools/cockpit-layout.mjs before rebuilding after any instrument layout edits.\n')

@@ -9,7 +9,7 @@ import {planting} from './world/planting.ts'
 import {cuts} from './verge-ground.js'
 import {underplant} from './underplant.js'
 import {beds} from './bedding.js'
-import {footholds} from './argine-sites.js'
+import {footholds} from './levee-sites.js'
 export {cuts}
 export const STRIDE=20
 const crown=[[17.37,19.37],[18.54,19.09],[16.42,22.58],[11.125,22.224],[3.957,16.827]]
@@ -91,7 +91,7 @@ export function scatter(index){
     if(d>142&&l<0&&clearance>.714-.127*(far?1:0)&&blend(d,forests,76)>.083)return
     if(plaza(d,l)||cascadeClearing(d,l,3.8)||!far&&signPocket(d,l,1.33*girth,.88*girth)>.01)return
     if(l>0&&creekExtent(d)>.226&&l<creekWidth(d)+.21)return
-    // The slipway and the sight line to the moored boats at Porto.
+    // The slipway and the sight line to the moored boats at Borith.
     if(d>=8660&&d<8886&&l<0)return
     // Keep tree trunks off the observatory terrace and the view from the bend.
     if(d>=18210&&d<18254&&l<0||d>=18166&&d<18211&&l>0&&l<13)return

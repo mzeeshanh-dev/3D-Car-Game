@@ -1,17 +1,20 @@
-"""Meridian garage. Four original bodies on the Viaggio panel toolkit.
+"""Shahrah garage. Six original bodies on the Bodywork panel toolkit.
 
     python art/garage.py            (with the bpy module), or
     blender -b --factory-startup --python art/garage.py
-    options after "--":  dry, blend, and any of 6 7 8 9 to pick a model
+    options after "--":  dry, blend, and any of 6 to 11 to pick a model
 
-    6  Kestrel 440   muscle coupe      7  Tarn RX       rally hatchback
-    8  Aldera 300    saloon            9  Ridgeback     off-road SUV
+    6  Toofan 440   muscle coupe      7  Markhor RX       rally hatchback
+    8  Ravi 300    saloon            9  Pahari 4x4     off-road SUV
+   10  Zarb W16    hypercar         11  Khyber V8      luxury SUV
+
+Run art/badges.py <n> afterwards for the plates. Motorbikes: art/bikes.py.
 
 Writes public/models/<n>.car (garage and player) and <n>-lite.car (traffic,
 rivals, reflections). Axes: X across, +Y forward, Z up, metres.
 """
 from pathlib import Path
-SOURCE=(Path(__file__).resolve().parent/'viaggio.py').read_text(encoding='utf8')
+SOURCE=(Path(__file__).resolve().parent/'bodywork.py').read_text(encoding='utf8')
 def patch(a,b):
     global SOURCE
     assert SOURCE.count(a)==1,(SOURCE.count(a),a)
@@ -32,37 +35,51 @@ patch("    assert np.all(nonzero) and not np.any(bad|flip)\n    kept=packed\n",
     assert (~good).sum()<=.01*len(good),'too many slivers'
     kept=packed[np.repeat(good,3)]
 """)
-exec(compile(SOURCE,'viaggio.py','exec'))
+exec(compile(SOURCE,'bodywork.py','exec'))
 
 CARS={
- 6:dict(name='Kestrel 440',style=0,paint=(.42,.05,.02),header=(.838,.352,.345,1.30,-1.45,2.42),nose=2.40,
+ 6:dict(name='Toofan 440',style=0,paint=(.42,.05,.02),header=(.838,.352,.345,1.30,-1.45,2.42),nose=2.40,
    width=.985,sill=.182,gap=.052,roof=1.352,glass=(-1.74,-1.02,.02,.72),slope=.225,shoulder=.082,round=.088,crown=.038,
    pillars=(-1.50,-1.43,-1.12,-1.06,-1.0,-.96,-.66,-.60,-.54,-.50,.50,.60),
    rise=((-1,.955),(-2.0,.985),(-1.45,1.004),(-1.05,.985),(-.35,.935),(.72,.948),(1.45,.935),(1.95,.898),(2.2,.868),(1,.835)),
    sweep=((-1,.90),(-2.1,.945),(-1.5,.982),(-1.05,.972),(-.35,.935),(.5,.938),(1.1,.962),(1.5,.972),(1.95,.95),(2.2,.915),(1,.87)),
    flare=.018,rocker=.05,recess=.02,doors=(.62,-.62,None),plate=(.50,.405),reg='KS440VA'.replace('K','F'),mirror=(.50,1.03),marker=(.60,.60),filler=(-1.52,.86),
    tyre=(.138,.225),spokes=(5,.030,.052,0)),
- 7:dict(name='Tarn RX',style=0,paint=(.03,.09,.34),header=(.832,.334,.334,1.24,-1.29,2.02),nose=2.07,
+ 7:dict(name='Markhor RX',style=0,paint=(.03,.09,.34),header=(.832,.334,.334,1.24,-1.29,2.02),nose=2.07,
    width=.965,sill=.205,gap=.062,roof=1.432,glass=(-1.93,-1.55,.13,.90),slope=.185,shoulder=.066,round=.076,crown=.040,
    pillars=(-1.66,-1.59,-1.20,-1.13,-1.05,-1.01,-.44,-.39,-.31,-.27,.68,.77),
    rise=((-1,.965),(-1.7,1.01),(-1.25,1.005),(-.5,.972),(.4,.955),(.90,.945),(1.3,.915),(1.7,.855),(1,.775)),
    sweep=((-1,.885),(-1.7,.925),(-1.24,.945),(-.75,.918),(-.1,.905),(.6,.912),(1.29,.945),(1.7,.92),(1,.845)),
    flare=.046,rocker=.03,recess=.016,doors=(.70,-.35,-.92),plate=(.455,.37),reg='RA718RC',mirror=(.63,1.07),marker=(.52,.64),filler=(-1.52,.86),
    tyre=(.124,.236),spokes=(8,.020,.030,1)),
- 8:dict(name='Aldera 300',style=0,paint=(.10,.13,.16),header=(.806,.346,.346,1.48,-1.42,2.44),nose=2.38,
+ 8:dict(name='Ravi 300',style=0,paint=(.10,.13,.16),header=(.806,.346,.346,1.48,-1.42,2.44),nose=2.38,
    width=.948,sill=.178,gap=.052,roof=1.448,glass=(-1.92,-1.16,.14,1.00),slope=.205,shoulder=.074,round=.082,crown=.040,
    pillars=(-1.60,-1.53,-1.24,-1.17,-1.10,-1.06,-.40,-.345,-.27,-.23,.74,.84),
    rise=((-1,.975),(-2.1,1.032),(-1.5,1.035),(-.9,1.004),(0.,.972),(1.0,.955),(1.45,.925),(1.95,.852),(2.2,.80),(1,.755)),
    sweep=((-1,.845),(-2.1,.905),(-1.5,.934),(-.8,.922),(0.,.915),(.8,.922),(1.42,.934),(1.95,.905),(2.2,.86),(1,.79)),
    flare=.008,rocker=.045,recess=.017,doors=(.78,-.31,-1.02),plate=(.60,.40),reg='AL300BR',mirror=(.70,1.085),marker=(.58,.62),filler=(-1.62,.86),
    tyre=(.120,.244),spokes=(10,.014,.022,0)),
- 9:dict(name='Ridgeback',style=1,paint=(.13,.16,.09),header=(.872,.405,.405,1.43,-1.45,2.34),nose=2.30,
+ 9:dict(name='Pahari 4x4',style=1,paint=(.13,.16,.09),header=(.872,.405,.405,1.43,-1.45,2.34),nose=2.30,
    width=1.015,sill=.335,gap=.078,roof=1.828,glass=(-2.24,-2.09,.44,.86),slope=.125,shoulder=.066,round=.074,crown=.040,
    pillars=(-2.0,-1.93,-1.27,-1.20,-1.12,-1.08,-.40,-.355,-.275,-.23,.66,.755),
    rise=((-1,1.235),(-1.9,1.25),(-1.0,1.235),(0.,1.215),(.86,1.205),(1.4,1.19),(1.9,1.165),(1,1.115)),
    sweep=((-1,.945),(-1.9,.965),(-1.4,.975),(-.8,.958),(0.,.952),(.8,.958),(1.45,.975),(1.9,.965),(1,.93)),
    flare=.034,rocker=.02,recess=.012,doors=(.72,-.315,-.86),plate=(.66,.60),reg='RB4004V',mirror=(.70,1.31),marker=(.63,.93),filler=(-1.70,1.08),
    tyre=(.146,.232),spokes=(6,.034,.052,0)),
+ 10:dict(name='Zarb W16',style=0,paint=(.02,.06,.22),header=(.890,.362,.352,1.40,-1.34,2.30),nose=2.26,
+   width=1.018,sill=.150,gap=.046,roof=1.212,glass=(-1.66,-.62,.26,1.12),slope=.235,shoulder=.088,round=.096,crown=.044,
+   pillars=(-1.22,-1.16,-.94,-.88,-.82,-.78,-.50,-.44,-.38,-.34,.80,.90),
+   rise=((-1,.865),(-1.95,.915),(-1.4,.955),(-.9,.945),(-.2,.862),(.7,.846),(1.34,.858),(1.8,.752),(2.05,.672),(1,.585)),
+   sweep=((-1,.935),(-1.95,.985),(-1.4,1.010),(-.9,.985),(-.25,.950),(.6,.952),(1.34,.996),(1.8,.958),(2.05,.905),(1,.80)),
+   flare=.020,rocker=.055,recess=.034,doors=(.78,-.52,None),plate=(.455,.32),reg='LV731SG',mirror=(.70,.985),marker=(.58,.50),filler=(-1.30,.80),
+   tyre=(.150,.258),spokes=(10,.020,.030,1)),
+ 11:dict(name='Khyber V8',style=1,paint=(.60,.58,.52),header=(.862,.392,.392,1.50,-1.48,2.44),nose=2.42,
+   width=1.0,sill=.285,gap=.066,roof=1.742,glass=(-2.26,-1.98,.36,1.02),slope=.165,shoulder=.080,round=.086,crown=.044,
+   pillars=(-1.94,-1.87,-1.29,-1.22,-1.14,-1.10,-.42,-.37,-.285,-.24,.74,.84),
+   rise=((-1,1.13),(-2.0,1.165),(-1.0,1.135),(0.,1.10),(1.02,1.075),(1.5,1.055),(2.0,1.01),(1,.935)),
+   sweep=((-1,.925),(-2.0,.958),(-1.5,.972),(-.8,.955),(0.,.945),(.8,.952),(1.48,.972),(2.0,.955),(1,.90)),
+   flare=.022,rocker=.030,recess=.018,doors=(.78,-.32,-.98),plate=(.80,.46),reg='RB4004V',mirror=(.74,1.20),marker=(.62,.80),filler=(-1.72,1.0),
+   tyre=(.142,.262),spokes=(12,.014,.024,0)),
 }
 
 class Pressing(Stamp):
@@ -165,7 +182,7 @@ def cowl(body):
 def lamps_round(part,face,s,x,z,r,depth=.02):
     optics(part,face,s*x,z,r,r,((1.12,CHROME,-.004),(1.10,CHROME,.012),(1.0,BLACK,.014),(.93,STEEL,.02),(.72,GLASS,.026),(.55,LAMP,.03)),depth-.01,20,1.)
 
-def kestrel(body,nose,tail):
+def toofan(body,nose,tail):
     g=Part('20 · Grille')
     panel(g,nose,[(.70,.60,.0),(.735,.66,.0),(.735,.73,.0),(.70,.79,-.004)],BLACK,.016,18)
     for j in range(4):horizontal(g,nose,.36,.632+.042*j,0,.008,STEEL,.021)
@@ -218,7 +235,7 @@ def kestrel(body,nose,tail):
     e.face(old,BODY)
     e.build(sharp=.7)
 
-def tarn(body,nose,tail):
+def markhor(body,nose,tail):
     g=Part('20 · Intakes')
     panel(g,nose,[(.46,.60,.006),(.49,.64,.006),(.44,.685,.002)],BLACK,.016,12)
     panel(g,nose,[(.50,.265,.004),(.52,.36,.004),(.46,.50,.0)],BLACK,.016,14)
@@ -278,7 +295,7 @@ def tarn(body,nose,tail):
         for s in (-1,1):block(f,(s*(body.hub+.0),y-r-body.gap-.028,.235),(.235,.012,.25),RED)
     f.build(False)
 
-def aldera(body,nose,tail):
+def ravi(body,nose,tail):
     g=Part('20 · Grille')
     panel(g,nose,[(.34,.50,.004),(.375,.56,.004),(.39,.64,.002),(.36,.70,.0)],BLACK,.016,14)
     for k in range(-7,8):
@@ -321,7 +338,7 @@ def aldera(body,nose,tail):
         old=row
     a.build(sharp=.7)
 
-def ridgeback(body,nose,tail):
+def pahari(body,nose,tail):
     g=Part('20 · Grille')
     panel(g,nose,[(.50,.77,.0),(.52,.84,.0),(.52,.96,.0),(.49,1.02,.0)],BLACK,.018,14)
     for k in range(-3,4):flange(g,nose,rect(k*.125,.895,.062,.20,.02,1),DARK,.024,BODY,.022)
@@ -385,6 +402,124 @@ def ridgeback(body,nose,tail):
     beam(n,(x,.92,1.15),(x-.09,.55,1.62),.07,.07,TRIM);beam(n,(x-.09,.55,1.60),(x-.11,.50,1.86),.07,.07,TRIM);block(n,(x-.11,.53,1.87),(.10,.13,.10),TRIM)
     k.build(False);n.build(False)
 
+def zarb(body,nose,tail):
+    g=Part('20 · Intakes')
+    # A tall arch in the middle, after the gateways of Mughal forts.
+    panel(g,nose,[(.17,.215,.0),(.205,.30,.0),(.205,.42,.0),(.15,.50,.0),(.05,.555,.0)],BLACK,.018,12)
+    for s in (-1,1):
+        strip(g,nose,[(s*x,z) for x,z in ((.18,.21),(.218,.30),(.218,.425),(.16,.51),(.04,.572))],.013,CHROME,.028)
+        ribbon(g,nose,s,[(.30,.20,.36),(.44,.195,.405),(.60,.21,.425),(.74,.25,.415)],BLACK,.018,TRIM)
+        for j in range(3):strip(g,nose,[(s*x,z) for x,z in ((.33,.245+.05*j),(.50,.248+.052*j),(.69,.275+.05*j))],.008,STEEL,.024)
+    for j in range(5):horizontal(g,nose,.185-.008*j,.255+.048*j,0,.007,STEEL,.024,10)
+    g.build(False)
+    l=Part('21 · Headlamps')
+    for s in (-1,1):
+        ribbon(l,nose,s,[(.40,.545,.592),(.53,.55,.612),(.66,.565,.63),(.765,.59,.632)],GLASS,.02,BLACK)
+        for x in (.49,.58,.67):cartridge(l,nose,s*x,.585+.1*(x-.49),.017,.020,1.2)
+        strip(l,nose,[(s*x,z) for x,z in ((.41,.607),(.53,.626),(.66,.645),(.755,.647))],.009,LAMP,.03)
+    l.build()
+    c=Part('22 · Splitter')
+    panel(c,nose,[(.74,.176,.014),(.80,.196,.012),(.79,.216,.006)],BLACK,.034,18)
+    for s in (-1,1):block(c,(s*.70,nose(s*.70,.2)[1]+.0,.205),(.014,.16,.09),BLACK)
+    c.build()
+    r=Part('30 · Light bar and outlet')
+    panel(r,tail,[(.80,.60,0),(.85,.66,0),(.85,.755,0),(.80,.80,0)],BLACK,.013,20)
+    horizontal(r,tail,.80,.752,0,.017,TAIL,.028,24)
+    for s in (-1,1):
+        strip(r,tail,[(s*x,z) for x,z in ((.46,.712),(.62,.712),(.79,.716))],.022,STOP,.028)
+        flange(r,tail,rect(s*.36,.70,.10,.026,.008,1),LAMP,.028)
+    for j in range(3):horizontal(r,tail,.74,.625+.026*j,0,.007,STEEL,.022,14)
+    r.build()
+    v=Part('31 · Diffuser')
+    panel(v,tail,[(.70,.185,.012),(.80,.26,.010),(.80,.37,.004)],BLACK,.016,18)
+    for x in (-.56,-.40,.40,.56):flange(v,tail,rect(x,.235,.012,.13),TRIM,.05,TRIM,.014)
+    for s in (-1,1):
+        for x in (.09,.21):pipe(v,tail,s,x,.30,.052,.048)
+    v.build()
+    top=cowl(body)
+    k=Part('15 · Spine and active wing')
+    # One raised spine runs from the bonnet, over the roof, to the tail.
+    for a,b,n in ((1.16,2.02,14),(-1.62,.24,34)):
+        old=None
+        for y in seq(a,b,n):
+            q=(y-a)/(b-a);h=.024*smooth(0,.12,q)*smooth(1,.88,q)+.003;w=.034
+            row=[top(-w,y,-.004),top(-w*.35,y,h),top(w*.35,y,h),top(w,y,-.004)]
+            if old:k.skin(old,row,BODY)
+            old=row
+    # Engine louvres either side of the spine.
+    for s in (-1,1):
+        for y in seq(-1.52,-.86,7):strip(k,top,[(s*.10,y),(s*.28,y-.018),(s*.44,y-.05)],.030,BLACK,.012)
+        strip(k,top,[(s*.42,1.92),(s*.50,1.62),(s*.52,1.30)],.05,BLACK,.008)
+    old=None
+    for u in seq(-1,1,22):
+        x=u*.82;y=-2.07+.05*u*u;z=1.035
+        row=[(x,y+.13,z-.012),(x,y+.05,z+.012),(x,y-.10,z+.030),(x,y-.115,z+.018),(x,y+.04,z-.016)]
+        if old:k.skin(old,row,[BODY,BODY,BLACK,BLACK,BLACK],loop=True)
+        else:k.face(row,BODY,True)
+        old=row
+    k.face(old,BODY)
+    for s in (-1,1):beam(k,(s*.42,-2.0,.90),(s*.42,-2.05,1.03),.028,.09,BLACK)
+    k.build(sharp=.7)
+    a=Part('16 · Side bows')
+    for s in (-1,1):
+        side=Surface(body,0,s)
+        # The crescent moon behind each door feeds the four turbochargers.
+        arc=[(-.68+.20*cos(t),.51+.27*sin(t)) for t in seq(-1.25,1.25,16)];inner=[(-.60+.17*cos(t),.51+.21*sin(t)) for t in seq(1.12,-1.12,12)]
+        strip(a,side,arc,.022,CHROME,.024)
+        strip(a,side,[(-.655+.18*cos(t),.51+.23*sin(t)) for t in seq(-1.1,1.1,14)],.055,BLACK,.012)
+    a.build(False)
+
+def khyber(body,nose,tail):
+    g=Part('20 · Grille')
+    panel(g,nose,[(.40,.60,.0),(.45,.70,.0),(.45,.86,.0),(.42,.925,.0)],BLACK,.016,16)
+    # Twelve pointed arches, like the arcade of a fort.
+    for k in range(-6,7):
+        x=k*.066;strip(g,nose,[(x,.62),(x,.78),(x+.018,.86),(x+.033,.905)],.012,CHROME,.026)
+        if k<6:strip(g,nose,[(x+.066,.78),(x+.048,.86),(x+.033,.905)],.010,CHROME,.026)
+    for s in (-1,1):strip(g,nose,[(s*x,z) for x,z in ((0,.588),(.40,.592),(.46,.70),(.46,.865),(.43,.94),(0,.945))],.016,CHROME,.030)
+    panel(g,nose,[(.62,.36,.0),(.68,.42,.0),(.62,.52,.0)],BLACK,.014,16)
+    g.build(False)
+    l=Part('21 · Headlamps')
+    for s in (-1,1):
+        ribbon(l,nose,s,[(.50,.79,.90),(.60,.79,.91),(.72,.80,.91),(.82,.83,.90)],GLASS,.02,BLACK)
+        for x in (.57,.68):cartridge(l,nose,s*x,.85,.028,.03,1.1)
+        strip(l,nose,[(s*x,z) for x,z in ((.815,.90),(.72,.912),(.60,.912),(.505,.90),(.505,.80))],.011,LAMP,.03)
+        flange(l,nose,rect(s*.70,.60,.10,.10,.02,1),BLACK,.018,TRIM,.018);flange(l,nose,rect(s*.70,.60,.07,.03,.008,1),LAMP,.024)
+    l.build()
+    b=Part('22 · Skid plate')
+    panel(b,nose,[(.46,.30,.004),(.54,.335,.002),(.56,.37,.0)],STEEL,.030,12)
+    b.build(False)
+    r=Part('30 · Tail lamps')
+    for s in (-1,1):
+        ribbon(r,tail,s,[(.46,.93,1.02),(.60,.925,1.03),(.74,.92,1.04),(.83,.93,1.04)],RED,.02,BLACK)
+        strip(r,tail,[(s*x,z) for x,z in ((.48,1.005),(.62,1.015),(.80,1.02))],.015,TAIL,.028)
+        strip(r,tail,[(s*x,z) for x,z in ((.48,.955),(.62,.955),(.80,.955))],.018,STOP,.028)
+        flange(r,tail,rect(s*.55,.982,.07,.014),LAMP,.03)
+    horizontal(r,tail,.44,.985,.0,.026,CHROME,.022)
+    r.build()
+    v=Part('31 · Rear bumper')
+    panel(v,tail,[(.72,.36,.004),(.80,.43,.002),(.80,.56,.0)],TRIM,.016,16)
+    panel(v,tail,[(.40,.34,.004),(.44,.37,.002),(.42,.41,.0)],STEEL,.028,10)
+    for s in (-1,1):pipe(v,tail,s,.60,.42,.075,.036,True);flange(v,tail,rect(s*.70,.52,.12,.03,.008,1),RED,.024)
+    v.build()
+    top=cowl(body)
+    k=Part('14 · Roof rails and spoiler')
+    z=body.roof+.03
+    for s in (-1,1):
+        beam(k,(s*.60,-1.72,z+.012),(s*.60,.16,z+.012),.032,.028,CHROME)
+        for y in (-1.70,-.78,.14):
+            f=top(s*.60,y);beam(k,(s*.60,y,f[2]-.006),(s*.60,y,z+.01),.04,.034,BLACK)
+    old=None
+    for u in seq(-1,1,16):
+        x=u*.60;y=body.r1-.02;zz=top(x*.96,y+.12)[2]
+        row=[(x,y+.12,zz+.002),(x,y+.02,zz+.020),(x,y-.17,zz-.002),(x,y-.17,zz-.022),(x,y+.04,zz-.02)]
+        if old:k.skin(old,row,[BODY,BODY,BLACK,BLACK,BLACK],loop=True)
+        else:k.face(row,BODY,True)
+        old=row
+    k.face(old,BODY)
+    for x in seq(-.5,.5,6):strip(k,top,[(x,1.16),(x,1.62),(x*.96,2.1)],.010,BODY,.012) if abs(x)>.3 else None
+    k.build(sharp=.7)
+
 def road_wheel(body):
     n=44 if body.fine else 20
     w,bead=body.car['tyre'];r=body.wr
@@ -438,7 +573,7 @@ def make(key,fine):
         side=Surface(body,0,s)
         closures(body,s,side);mouldings(body,s,side)
         if not(key==9 and s==1):registration(body,Surface(body,1,s))
-    (kestrel,tarn,aldera,ridgeback)[key-6](body,nose,tail)
+    (toofan,markhor,ravi,pahari,zarb,khyber)[key-6](body,nose,tail)
     glass_seals(body);carriers(body)
     batch=wheels=collection(root,root.name+' / Wheel');road_wheel(body)
     a,n=packet(body_c);b,t=packet(wheels)

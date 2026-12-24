@@ -115,8 +115,8 @@ def clock_ducts():
                 tube([(-w,-.00068,.011*j),(w,-.00068,.011*j)],.00158,STEM,7)
                 tube([(-w,-.00172,.011*j),(w,-.00172,.011*j)],.00066,TITANIUM,5)
 
-def corsa_shelf():
-    with part('Corsa | padded brow, bright return and vent ribbon'):
+def shaheen_shelf():
+    with part('Shaheen | padded brow, bright return and vent ribbon'):
         # The leather shelf rolls under the lip and continues over the vent.
         # At the back it drops away under the chronograph plinth.
         def rail(x,d,h):
@@ -142,7 +142,7 @@ def corsa_shelf():
                      .00108,BRASS if i<0 else TITANIUM,6)
             tube([(x,.012,-.054) for x in (-.162,-.073,.04,.16)],.00093,LIGHT_GUIDE,6)
         vent(.416,.444,.753,.313,.073,-.193,True)
-    with part('Corsa | upholstered stopwatch hood'):
+    with part('Shaheen | upholstered stopwatch hood'):
         with transform(local((.09,.639,.847),(-.328,0,-.238))):
             sweep=arc(24,-.393,pi+.393)
             profile=[(.0504,.093),(.0538,.067),(.0557,.033),(.0555,.003),
@@ -165,8 +165,8 @@ def corsa_shelf():
 
 NAV_SHIFT=.079
 
-def falco_spine():
-    with part('Falco | twin carbon buttresses and recessed centre spine'):
+def baaz_spine():
+    with part('Baaz | twin carbon buttresses and recessed centre spine'):
         # A continuous faceted surround joins the nav deck, vent and telltales.
         # Cross-section runs from the cabin-facing edge up the rail's crown.
         points=[(.083,.688,.796),(.098,.644,.818),(.106,.617,.833),
@@ -197,7 +197,7 @@ def falco_spine():
         # Inset horizontal blades in the outboard vents.
         vent(.381+NAV_SHIFT,.484,.733,.191,.064,-.21,True)
 
-STRALE_DECK=(.084,.48,.752)
+TEER_DECK=(.084,.48,.752)
 
 def switchgear(z):
     """The legends and rocker caps share the driver's actual line of sight."""
@@ -260,8 +260,8 @@ def pull_switches():
     for s in (-1,1):
         screw(.136*s,-.0098,-.081)
 
-def strale_furniture():
-    with part('Strale | leather instrument plinth and black sunshade'):
+def teer_furniture():
+    with part('Teer | leather instrument plinth and black sunshade'):
         with transform(local((.093,.64,.828),(-.328,0,-.16))):
             # Twin curvatures join over the two gauge barrels. A single
             # folded tongue rolls forward from the main upper crash pad.
@@ -278,7 +278,7 @@ def strale_furniture():
             plate(0,.032,-.008,.188,.095,.049,.026,.0041,BLACK)
             plate(0,-.005,-.05,.207,.012,.02,.004,.0019,BLACK)
             tube([(-.097,-.0158,-.049),(.097,-.0158,-.049)],.00104,BRUSHED,6)
-        with transform(local(STRALE_DECK,(-.245,0,-.188))):
+        with transform(local(TEER_DECK,(-.245,0,-.188))):
             # Book-matched veneer flows out to the passenger door. Finish
             # the ends with an actual wrap behind the visible panel, and
             # taper the instrument carrier as it reaches the corner bolster.

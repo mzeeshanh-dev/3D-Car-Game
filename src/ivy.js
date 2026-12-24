@@ -1,4 +1,4 @@
-// Passo • Edera e sassifraga
+// Karakoram • Ivy and saxifrage
 // The same four host transforms used by Nature carry stems, lobed blades
 // and joint grasses. A short index buffer selects individual patches.
 // The vertex data stays on the GPU for the entire drive.
@@ -12,7 +12,7 @@ const COPIES=8,HOSTS=4,MAX_TRIANGLES=17000
 
 async function archive(){
   const resource=await binary('./models/ivy.bin')
-  if(!resource.ok)throw Error('Missing Passo plants')
+  if(!resource.ok)throw Error('Missing Karakoram plants')
   let buffer=await resource.arrayBuffer()
   if(new Uint8Array(buffer)[0]===31){
     const stream=new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))
@@ -81,9 +81,9 @@ export async function loadIvy(u){
     vertexShader:vertex,fragmentShader:fragment,side:T.DoubleSide
   })
   const root=new T.Group()
-  root.name='Passo / growth on stone'
+  root.name='Karakoram / growth on stone'
   const mesh=new T.Mesh(geometry,material)
-  mesh.name='Edera • saxifrage and ivy'
+  mesh.name='Ivy • saxifrage and ivy'
   mesh.frustumCulled=false
   mesh.layers.set(7)
   mesh.renderOrder=4

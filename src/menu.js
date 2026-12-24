@@ -14,7 +14,7 @@ import {world,original} from './world/active.ts'
 import {openWorld} from './world/selection.ts'
 import {timeNames} from './world/conditions.ts'
 import {challengeInfo} from './gameplay/challenges.ts'
-import {classOf,driveOf,donorOf,modelKey} from './vehicles/roster.ts'
+import {classOf,driveOf,donorOf,modelKey,vehicleFor} from './vehicles/roster.ts'
 import {sections,LENGTH,STAGE,bridges,tunnels,altitude,clamp,timeStr,finishName} from './route.js'
 import {lineup,colours} from './motor.js'
 import {designOptions,designFor,raceNumbers} from './livery.js'
@@ -29,7 +29,7 @@ const labels={
   ...touchLabels,
   layout:['Full','Minimal'],difficulty:difficultyNames,
   quality:qualityNames,frameLimit:['60 FPS','30 FPS','Display'],
-  sky:timeNames,fov:['Narrow','Standard','Wide'],cameraMove:['Calm','Standard','Lively'],mapZoom:['Wide','Standard','Close'],
+  sky:timeNames,fov:['Narrow','Standard','Wide'],cameraMove:['Calm','Standard','Lively'],steerFeel:['Relaxed','Standard','Quick'],mapZoom:['Wide','Standard','Close'],
   weather:weatherNames,
   camera:['Chase','Wide','Hood','Bumper','Cockpit','Cinematic'],
   track:tracks,assist:['Tour','Sport'],gearbox:['Automatic','Paddles'],rival:['Auto','Pace car','Off']
@@ -157,6 +157,8 @@ export class Menu {
       this.photoIndex=this.app.prefs.camera===4?interiorFirst:0
       this.orbit=photoView(this.photoIndex,this.app.state.carId)
     }else if(page==='garage'||page==='workshop'){
+      // All bikes share one set of programs. Have them ready before one is picked.
+      if(page==='garage'&&this.app.ready)this.app.game.prepareCar?.(lineup.findIndex((_,i)=>vehicleFor(i)?.bike)).catch(()=>{})
       if(!this.orbit?.garage)this.orbit={azimuth:.759,pitch:.205,radius:7.78,height:.66,fov:37,shift:.193,garage:true}
     }else if(page==='finish'){
       this.orbit={azimuth:-.412,pitch:.176,radius:5.72,height:1.04,fov:46,shift:.186,finish:true}
@@ -191,7 +193,7 @@ export class Menu {
   build(){
     const {state:s,prefs:p}=this.app
     const event=s.racing||s.competing
-    const labelsMap={home:'Drive',setup:'New drive',result:'Result',about:'About',lobby:'Private drive',duoFinish:'Punta Stella',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
+    const labelsMap={home:'Drive',setup:'New drive',result:'Result',about:'About',lobby:'Private drive',duoFinish:'Shangrila Point',exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Design',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
     const car=lineup[s.carId]
     const mark=this.app.journey.option(s)
@@ -207,7 +209,7 @@ export class Menu {
       footer=hints(['select','Select','Enter'],['resume','Drive now','Esc'])
     }
     if(this.page==='about'){
-      body='<div class="stack"><div class="detail">Meridian Drive is built on Strada by Leonxlnx and the Strada contributors, used under the MIT licence. It is an independent project and is not the official Strada.<br><br>Rendering uses three.js, also MIT. The full licence texts ship with the source.</div>'+row('back','Back','left')+'</div>'
+      body='<div class="stack"><div class="detail">Shahrah Drive is built on Strada by Leonxlnx and the Strada contributors, used under the MIT licence. It is an independent project and is not the official Strada.<br><br>Rendering uses three.js, also MIT. The full licence texts ship with the source.</div>'+row('back','Back','left')+'</div>'
       footer=backHint
     }
     if(this.page==='setup'){
@@ -260,8 +262,8 @@ export class Menu {
       footer=done?'':backHint
     }
     if(this.page==='controls'){
-      const keys=[['Accelerate',['W','↑']],['Brake / Reverse',['S','↓']],['Steer',['A','D','←','→']],['Handbrake',['Space']],['Paddles down / up',['Z','X']],['Recover & repair',['R']],['Camera',['C']],['Map zoom / full map',['T','Tab']],['Look left / right',['Q','E']],['Look back',['B']],['Cruise',['V']],['Photo mode',['P']],['Toggle HUD',['H']],['Sound / Next song',['M','N']],['Fullscreen',['F']],['Performance panel',['F3']],['Pause',['Esc']]]
-      body='<div class="stack">'+stats(keys.map(([name,keys])=>[name,keys.map(v=>'<kbd>'+v+'</kbd>').join('')]))+'<div class="detail">Controller · Left stick to steer. Triggers for throttle and brake. Right stick to look around or pull it down to look back. LB and RB shift in Paddles mode. A for the handbrake, Y for camera, X for recovery and Menu to pause. In Photo mode, press C to cycle through three exterior views and four cabin views. Use F and G or LB and RB for aperture and focus.</div></div>'
+      const keys=[['Accelerate',['W','↑']],['Brake / Reverse',['S','↓']],['Steer',['A','D','←','→']],['Handbrake',['Space']],['Paddles down / up',['Z','X']],['Horn',['L']],['Recover & repair',['R']],['Camera',['C']],['Map zoom / full map',['T','Tab']],['Look left / right',['Q','E']],['Look back',['B']],['Cruise',['V']],['Photo mode',['P']],['Toggle HUD',['H']],['Sound / Next song',['M','N']],['Fullscreen',['F']],['Performance panel',['F3']],['Pause',['Esc']]]
+      body='<div class="stack">'+stats(keys.map(([name,keys])=>[name,keys.map(v=>'<kbd>'+v+'</kbd>').join('')]))+'<div class="detail">Controller · Left stick to steer. Triggers for throttle and brake. Right stick to look around or pull it down to look back. LB and RB shift in Paddles mode. A for the handbrake, Y for camera, X for recovery, right stick press for the horn and Menu to pause. In Photo mode, press C to cycle through three exterior views and four cabin views. Use F and G or LB and RB for aperture and focus.</div></div>'
       if(matchMedia('(pointer:coarse)').matches){
         const sliding=p.steering===0
         body='<div class="stack touchGuide">'+

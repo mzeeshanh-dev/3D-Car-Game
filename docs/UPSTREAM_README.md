@@ -1,4 +1,4 @@
-> Kept from the original project for reference. It describes Strada, not Meridian Drive. Relative links may not resolve from here.
+> Kept from the original project for reference. It describes Strada, not Shahrah Drive. Relative links may not resolve from here.
 
 # STRADA · Passo Sera
 

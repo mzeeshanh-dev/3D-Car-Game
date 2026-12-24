@@ -3,7 +3,7 @@
 // Keep its random stream independent of the traffic and time-trial simulation.
 import {added,modelKey} from './vehicles/roster.ts'
 export const localVehicles=[
-  'Viaggio Livia Turismo','Viaggio Rocca Q4','Viaggio Borgo Furgone'
+  'Bodywork Ravi Estate','Bodywork Hunza Q4','Bodywork Lahori Van'
 ]
 const localPaint=[
   [0,4,0,5,6,7,3,5], [0,4,4,5,0,6,3,1], [4,4,2,6,1,3,4,4]

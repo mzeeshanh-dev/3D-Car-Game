@@ -7,9 +7,9 @@ import {CHUNK,roadPoint,heading} from './route.js'
 import {STRIDE} from './scatter.js'
 import {plantMaterials} from './vegetation.js'
 import {Landscape} from './landscape.js'
-import {Falesia} from './falesia.js'
-import {Pietra} from './pietra.js'
-import {Argine} from './argine.js'
+import {Rakaposhi} from './rakaposhi.js'
+import {Passu} from './passu.js'
+import {Levee} from './levee.js'
 import {StoneView} from './stone-view.js'
 import {GroveView} from './grove-view.js'
 
@@ -98,7 +98,7 @@ const names=['Oak','Maple','Birch','Fir','Cypress','Rock A','Rock B','Rock C','R
 export class Nature {
   constructor(geos,u,landscape=new Landscape(),relief=null,strata=null,bankBeds=null){
     this.root=new T.Group()
-    this.root.name='Passo | road forest'
+    this.root.name='Karakoram | road forest'
     this.landscape=landscape
     Object.assign(this,plantMaterials(u))
     for(let i=11;i<=17;i++)geos.push(growth(i))
@@ -117,16 +117,16 @@ export class Nature {
       return m
     })
     if(strata){
-      this.pietra=new Pietra(strata,this.rock)
-      this.root.add(this.pietra.root)
+      this.passu=new Passu(strata,this.rock)
+      this.root.add(this.passu.root)
     }
     if(bankBeds){
-      this.banks=new Argine(bankBeds,u)
+      this.banks=new Levee(bankBeds,u)
       this.root.add(this.banks.root)
     }
     if(relief){
-      this.falesia=new Falesia(relief,this.crag,this.escarpmentDepth)
-      this.root.add(this.falesia.root)
+      this.rakaposhi=new Rakaposhi(relief,this.crag,this.escarpmentDepth)
+      this.root.add(this.rakaposhi.root)
     }
     this.stoneView=new StoneView(u.playerPos)
     this.groveView=new GroveView(this.sets,u.playerPos)
@@ -157,8 +157,8 @@ export class Nature {
     const cut=this.stoneView.active?this.stoneView:null
     const origin=cut?cut.eye:this.origin
     this.banks?.populate(this,origin,this.fx,this.fz,this.aperture,orbit,cut)
-    this.pietra?.populate(this,origin,this.fx,this.fz,this.aperture,orbit,cut)
-    this.falesia?.populate(this,origin,this.fx,this.fz,this.aperture,orbit,cut)
+    this.passu?.populate(this,origin,this.fx,this.fz,this.aperture,orbit,cut)
+    this.rakaposhi?.populate(this,origin,this.fx,this.fz,this.aperture,orbit,cut)
   }
   populate(d,force=false,orbit=false,driver=false,camera=null){
     const rebuild=force||Math.abs(d-this.last)>=5.5||!!orbit!==this.orbit||
@@ -169,11 +169,11 @@ export class Nature {
         this.updateRelief(orbit)
         // The distant rocks remain in the shadow and reflection passes.
         // Refresh their main-view substitution flags after a lens change.
-        if(this.falesia)for(let k=5;k<=10;k++){
-          if(this.falesia.dirtyMask&(1<<(k-5)))upload(this.sets[k].instanceMatrix,this.sets[k].total)
+        if(this.rakaposhi)for(let k=5;k<=10;k++){
+          if(this.rakaposhi.dirtyMask&(1<<(k-5)))upload(this.sets[k].instanceMatrix,this.sets[k].total)
         }
       }
-      this.groveView.update(camera,this.view,false,update&&!!this.falesia?.dirtyMask)
+      this.groveView.update(camera,this.view,false,update&&!!this.rakaposhi?.dirtyMask)
       return
     }
     this.last=d;this.orbit=!!orbit;this.driver=driver;this.lastDensity=this.density
@@ -207,7 +207,7 @@ export class Nature {
       const items=k*CHUNK>d+view.stone+20||(k+1)*CHUNK<d-view.stone-20?this.silhouettes(raw):raw
       for(let j=0;j<items.length;j+=STRIDE){
         const id=items[j+19],dx=items[j+12]-eye.x,dz=items[j+14]-eye.z
-        // Sottobosco, Pietra and Argine are culled independently.
+        // Jhaari, Passu and Levee are culled independently.
         if(id>=24)continue
         const depth=dz*fz+dx*fx
         if(id===17){
@@ -286,8 +286,8 @@ export class Nature {
     this.groveView.update(camera,this.view,true,update)
   }
   selectPass(pass){
-    if(this.falesia)this.falesia.root.visible=pass===0
-    if(this.pietra)this.pietra.root.visible=pass===0
+    if(this.rakaposhi)this.rakaposhi.root.visible=pass===0
+    if(this.passu)this.passu.root.visible=pass===0
     if(this.banks)this.banks.root.visible=pass===0
     for(let i=0;i<this.sets.length;i++){
       const o=this.sets[i]

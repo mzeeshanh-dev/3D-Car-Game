@@ -3,14 +3,14 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {gunzipSync} from 'node:zlib'
 import {Vector3,Triangle} from 'three'
-import {parseFalesia} from '../src/falesia.js'
+import {parseRakaposhi} from '../src/rakaposhi.js'
 import {Nature,habitatData} from '../src/nature.js'
 import {Landscape} from '../src/landscape.js'
 import {SOIL_SIZE,SOIL_RES} from '../src/soil.js'
 import {SoilView} from '../src/soil-view.js'
 import {CHUNK,roadPoint} from '../src/route.js'
 
-const relief=parseFalesia((await readFile(new URL('../public/models/falesia.bin',import.meta.url))).buffer)
+const relief=parseRakaposhi((await readFile(new URL('../public/models/rakaposhi.bin',import.meta.url))).buffer)
 const vector=(g,key,i)=>new Vector3().fromBufferAttribute(g.attributes[key],i)
 
 test('Relief beds are closed and their two endpoints have matching orientation',()=>{
@@ -98,7 +98,7 @@ test('A replacement uses its exact original matrix and is absent from secondary 
   const nature=new Nature(base,{},new Landscape(),relief)
   for(const d of [0,391,900,4090,5230,5238,5240,17119,21088]){
     nature.populate(d,true,false,false,{aspect:16/9,fov:56})
-    for(const [id,m] of nature.falesia.layers.entries()){
+    for(const [id,m] of nature.rakaposhi.layers.entries()){
       const host=nature.sets[id+5],src=host.instanceMatrix.array
       let k=0
       for(let j=0;j<host.total;j++){
@@ -110,7 +110,7 @@ test('A replacement uses its exact original matrix and is absent from secondary 
     }
     for(const pass of [0,1,2,3,0]){
       nature.selectPass(pass)
-      assert.equal(nature.falesia.root.visible,pass===0)
+      assert.equal(nature.rakaposhi.root.visible,pass===0)
     }
   }
 })

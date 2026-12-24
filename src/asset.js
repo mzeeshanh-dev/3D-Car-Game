@@ -2,7 +2,7 @@
 // The regular website resolves the same paths relative to its index.
 function key(path){return path.replace(/^\.\//,'')}
 export function asset(path){
-  return globalThis.__stradaFiles?.[key(path)]??path
+  return globalThis.__shahrahFiles?.[key(path)]??path
 }
 
 // Only the hosted build uses this index. Its byte ranges refer to the
@@ -42,11 +42,24 @@ export function packedModels(index,request){
   }
 }
 
+// The build keeps a compressed copy of each model beside the original.
+let packed
+async function squeezed(path){
+  if(packed===undefined){
+    const list=globalThis.DecompressionStream&&globalThis.document?.getElementById?.('shahrah-packed')?.textContent
+    packed=new Set(list?JSON.parse(list):[])
+  }
+  if(packed.has(key(path)))try{
+    const response=await fetch(asset(path)+'.z')
+    if(response.ok)return new Response(await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+  }catch{}
+  return fetch(asset(path))
+}
 let pooled
 export function binary(path){
   if(pooled===undefined){
-    const content=globalThis.document?.getElementById?.('strada-packs')?.textContent
+    const content=globalThis.document?.getElementById?.('shahrah-packs')?.textContent
     pooled=content?packedModels(JSON.parse(content),url=>fetch(url)):null
   }
-  return pooled?pooled(path):fetch(asset(path))
+  return pooled?pooled(path):squeezed(path)
 }

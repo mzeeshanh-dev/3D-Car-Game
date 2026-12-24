@@ -47,9 +47,9 @@ if(!process.argv.includes('--verify-only'))ff(['-f','concat','-safe','1','-i',li
   '-force_key_frames',cuts,'-g','120','-keyint_min','1','-fps_mode','cfr','-r',String(FPS),
   '-video_track_timescale','60000','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv',
   '-c:a','aac','-b:a',share?'256k':'320k','-ac','2','-ar','48000','-threads:a','1',
-  '-metadata','title='+title,'-metadata','artist=Strada','-metadata','comment='+credits,
-  '-metadata','description=Strale 82, Corsa 6S and Falco R. Captured in the Strada browser game.',
-  '-metadata:s:v:0','handler_name=Strada • Camera','-metadata:s:a:0','handler_name=Nihilore • A Dangerous Gravity + Strada',
+  '-metadata','title='+title,'-metadata','artist=Shahrah','-metadata','comment='+credits,
+  '-metadata','description=Teer 82, Shaheen 6S and Baaz R. Captured in the Shahrah browser game.',
+  '-metadata:s:v:0','handler_name=Shahrah • Camera','-metadata:s:a:0','handler_name=Nihilore • A Dangerous Gravity + Shahrah',
   '-bsf:v',vui,'-movflags','+faststart+write_colr',master])
 const meta=probe(master,['-count_packets'])
 assert.equal(meta.streams[0].nb_read_packets,String(count))

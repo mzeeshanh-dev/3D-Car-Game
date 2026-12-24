@@ -15,6 +15,7 @@ const paths={
   resume:'<path d="M6 3.5v17L20 12z"/>',
   restart:'<path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/>',
   photo:'<path d="M9 4h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3z"/><circle cx="12" cy="13" r="4.3"/>',
+  horn:'<path d="M3 10v4h4l9 5V5l-9 5ZM19 9v6M7 14v4h3v-2.4"/>',
   volume:'<path d="M11 4 5 9H2v6h3l6 5zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
   muted:'<path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/>',
   settings:'<path d="M10 2h4l.6 2.7 2 .8 2.4-1.3 2 3.2-1.9 1.9.4 1.7L22 12v3.2l-2.8.5-.9 1.7 1.1 2.3-3.1 1.9-1.8-2-2 .4-1 2H8l-.4-2.6-1.4-1L4 19.5l-2-3.1L4 15l-.3-2-2.4-1 .6-3.5 2.6-.3.9-1.6-.9-2.2L7.6 3l1.5 1.2z" transform="translate(.25,0) scale(.98)"/><circle cx="12" cy="12" r="3.7"/>',
@@ -34,4 +35,4 @@ const paths={
   brake:'<path d="M7 3q-10 9 0 18M17 3q10 9 0 18M12 8v5m0 3v.1"/><circle cx="12" cy="12" r="7"/>',
 }
 export const icon=(name,size=22)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>'
-export const brand='<div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 214 32" role="img" aria-label="Meridian" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linejoin="miter" stroke-miterlimit="3"><path d="M3 31V5l11 15L25 5v26M55 4H35v24h20M35 16h17M65 31V4h13q6 0 6 6.5t-6 6.5H65m10 0 10 14M96 2v28M107 4h9q11 0 11 12t-11 12h-9ZM138 2v28M148 31 159 5l11 26m-18-8h14M181 31V5l19 22V1"/></svg></div>'
+export const brand='<div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 209 32" role="img" aria-label="Shahrah" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linejoin="miter" stroke-miterlimit="3"><path d="M21 4H9q-6 0-6 6t6 6h7q6 0 6 6t-6 6H2M34 2v28M53 2v28M34 16h19M63 31 74 5l11 26m-18-8h14M95 2v28M114 2v28M95 16h19M126 31V4h13q6 0 6 6.5t-6 6.5H126m10 0 10 14M155 31 166 5l11 26m-18-8h14M187 2v28M206 2v28M187 16h19"/></svg></div>'

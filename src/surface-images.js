@@ -1,11 +1,12 @@
 import * as T from 'three'
 import {asset} from './asset.js'
 
-// Half-size base mip on handhelds. These are distant panoramas and the
+// Phones on Auto or Low load half-size copies (art/phone-textures.py), a
+// quarter of the memory. Without a copy, use a half-size base mip. These are distant panoramas and the
 // architecture atlases, all addressed in continuous UV coordinates.
 // Leave road markings, near foliage, signage, paint and instruments alone.
-const compact=new Set(['luce.webp','tramonto.webp','aretes.webp','treeline.webp',
-  'villages.webp','stella.webp','bridges.webp','forte.webp','tunnels.webp'])
+const compact=new Set(['skyday.webp','skydusk.webp','skypeaks.webp','treeline.webp',
+  'villages.webp','shangrila.webp','bridges.webp','shigar.webp','tunnels.webp'])
 
 export function handheld(coarse,width,height){
   return !!coarse&&Math.min(width,height)>0&&Math.min(width,height)<=960
@@ -19,7 +20,7 @@ export function mipSize(file,w,h,small,maxSide){
 const normal=new T.TextureLoader()
 const path=file=>asset('./surface/'+file)
 export function materialImage(file,bank){
-  if(!bank||!compact.has(file))return normal.loadAsync(path(file))
+  if(!bank||!bank.touch&&!compact.has(file))return normal.loadAsync(path(file))
   return bank.load(file)
 }
 const tick=()=>new Promise(resolve=>setTimeout(resolve,16))
@@ -37,6 +38,7 @@ export class SurfaceImages {
     this.items=[]
   }
   async sample(file,small){
+    if(small)try{return {image:await this.source.loadAsync(path('phone/'+file.replace(/\.\w+$/,'.webp'))),flipY:true}}catch{}
     const original=await this.source.loadAsync(path(file))
     const {width:w,height:h}=original
     const [x,y]=mipSize(file,w,h,small,this.maxSide)

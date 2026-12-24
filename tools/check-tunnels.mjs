@@ -159,7 +159,7 @@ async function capture(tokens){
     page.on('pageerror',m=>{console.warn(m);errors.push(String(m))})
     await page.goto((process.env.HOST||'http://127.0.0.1:5183')+'/?test=1')
     await page.waitForFunction(()=>window.ready,{},{timeout:65000})
-    assert(await page.evaluate(()=>window.game.scene.children.some(o=>o.name==='Gallerie')),'Tunnel kit missing from scene')
+    assert(await page.evaluate(()=>window.game.scene.children.some(o=>o.name==='Tunnels')),'Tunnel kit missing from scene')
     for(const token of tokens){
       assert(/^\d+(?:\.\d+)?(?:,(?:s|-?\d*\.?\d*)?){0,6}$/.test(token))
       const report=await page.evaluate(token=>{

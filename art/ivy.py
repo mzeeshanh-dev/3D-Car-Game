@@ -1,4 +1,4 @@
-"""Passo • Edera e sassifraga
+"""Karakoram • Ivy and saxifrage
 
 Trailing ivy, stonecrop and tussocks built on the four original boulders.
 Coordinates during construction are X across the road, Y up, Z behind
@@ -24,7 +24,7 @@ MODEL=ROOT/'public'/'models'/'ivy.bin'
 SOURCE=ROOT/'art'/'Ivy.blend'
 UP=(0.,1.,0.)
 ZERO=(0.,0.,0.)
-LABELS=('Naso','Gola','Corno','Muro')
+LABELS=('Nose','Gully','Horn','Wall')
 
 
 def add(a,b):
@@ -327,7 +327,7 @@ def clusters(rock):
 OUTLINE=((0.,-.084),(-.479,-.157),(-.32,.161),(-.593,.404),(-.233,.385),
          (0.,1.),(.218,.395),(.6,.422),(.344,.171),(.479,-.149))
 STALK,IVY,GRASS,SEDUM,PETAL,POLLEN=range(6)
-KINDS=('Petiole','Edera','Festuca','Sedum','Saxifraga','Pollen')
+KINDS=('Petiole','Ivy','Festuca','Sedum','Saxifraga','Pollen')
 BARK=(117,94,49)
 
 
@@ -705,9 +705,9 @@ def sculpture(bpy,g,materials):
 
 
 def guide_mesh(bpy,rock,stone):
-    mesh=bpy.data.meshes.new('Passo • '+rock.name)
+    mesh=bpy.data.meshes.new('Karakoram • '+rock.name)
     mesh.from_pydata([native(p) for p in rock.points],[],rock.faces)
-    mesh['Passo host']=rock.index
+    mesh['Karakoram host']=rock.index
     mesh['Guide checksum']=str(rock.checksum)
     mesh.materials.append(stone)
     mesh.update()
@@ -722,7 +722,7 @@ def pack(bpy):
     base=0
     count=0
     for rock in guides():
-        guide=next(m for m in bpy.data.meshes if m.get('Passo host')==rock.index)
+        guide=next(m for m in bpy.data.meshes if m.get('Karakoram host')==rock.index)
         assert str(rock.checksum)==guide['Guide checksum']
         assert [game(p.co) for p in guide.vertices]==rock.points
         assert [tuple(p.vertices) for p in guide.polygons]==rock.faces
@@ -794,14 +794,14 @@ def build():
     prefs.save_version=0
     if hasattr(prefs,'file_preview_type'):prefs.file_preview_type='NONE'
     scene=bpy.context.scene
-    scene.name='Passo • Edera e sassifraga'
+    scene.name='Karakoram • Ivy and saxifrage'
     scene.render.threads_mode='FIXED'
     scene.render.threads=1
     scene.unit_settings.system='METRIC'
     scene['Survey convention']='Z up. Rocks 5–8 in pass.bin. Dimensions are local to the original guides.'
     scene['Growth']='The attachment attribute shares each root with the stone. The blade offset responds to scale and wind.'
     materials=finishes(bpy)
-    stone=bpy.data.materials.new('Passo • guide')
+    stone=bpy.data.materials.new('Karakoram • guide')
     stone.diffuse_color=(.315,.286,.237,1.)
     for rock in guides():
         group=bpy.data.collections.new(f'{rock.index:02} • {rock.name}')

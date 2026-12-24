@@ -7,9 +7,11 @@ The game is static files. No environment variables are needed.
 
 Check locally first: `npm ci`, `npm run build`, `npm run preview`.
 
-**Caching.** Hashed files in `/assets` are cached for a year. Models, textures, sound and pictures keep their names, so they are cached for a day and refreshed in the background. If a model format changes, rename the file. `index.html` is always revalidated.
+**Build.** `npm run build` runs Vite, then `tools/pack.mjs`, which adds gzip copies of the models (48.0 MB to 28.2 MB) and writes `sw.js` with a hash of each file.
 
-**Size.** About 98 MB in total. One world downloads part of it.
+**Caching.** The service worker saves each file the first time it is used, then fetches the other environments in the background unless the browser reports mobile data or data saving. Later starts read from the device. A new deployment downloads only changed files and takes over at the next start. `index.html`, `sw.js` and the manifest are always revalidated. `localStorage` holds settings only. Browsers can clear stored files when space runs out.
+
+**Size.** Measured on an emulated phone: the first start in Skardu saved 22.8 MB (52.3 MB before this version), and all environments together 52.6 MB. A repeat start with the network cut took 1.8 s. Desktop loads full-size textures and has not been measured again.
 
 **After deploying** open the site, start a drive in two environments, refresh during a drive, and check the console.
 

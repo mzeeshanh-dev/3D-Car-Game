@@ -2,6 +2,7 @@ import {added} from './vehicles/roster.ts'
 import {lineup} from './motor.js'
 import {resetRide,sampleRide} from './ride.js'
 import {stepAero,stepBrakes} from './thermals.js'
+import {leanInto,balance,pitchLimits,upright} from './physics/two-wheels.ts'
 import {stepGround,resetGround} from './physics/ground-follow.ts'
 import {bank,clamp,curve,grade,heading,mix,smooth,tunnelShade,LENGTH} from './route.js'
 
@@ -22,14 +23,14 @@ export const setup=[
   {wb:2.49,radius:.334,front:.484,height:.528,inertia:1.47,drive:0,
     nose:2.215,tail:2.208,redline:7440,gears:[82,133,191,243,292],
     corner:10.1,aero:.000089,delivery:.235,spring:.873,brakes:.646,lock:.524,boost:.941},
-  ...added.map(v=>v.setup)
+  ...added.map(v=>v.bike?{...v.setup,bike:v.bike}:v.setup)
 ]
 
 export function setRatio(s,snap){
   const cfg=setup[s.carId]
   const gears=cfg.gears
   const speed=s.kmh
-  let next=s.vel<-.08||s.reverseHold>.39?-1:clamp(s.gear,1,gears.length)
+  let next=s.vel<-.08||s.reverseHold>.2?-1:clamp(s.gear,1,gears.length)
   if(!snap&&s.manual&&!s.autopilot&&next>0){
     // The automatic clutch selects first again at a complete stop.
     // Buffer a single paddle pull through the previous torque cut. Check
@@ -60,23 +61,23 @@ export function setRatio(s,snap){
     }
     s.gear=next
   }
-  return speed/(s.gear===-1?48:gears[s.gear-1])*cfg.redline
+  return speed/(s.gear===-1?56:gears[s.gear-1])*cfg.redline
 }
 
 // Longitudinal requests are accelerations before the combined-slip constraint.
 function powertrain(s,cfg,dt){
   const u=s.vel, speed=abs(u), hand=s.hand
-  if(s.reverseHold>.39){
+  if(s.reverseHold>.2){
     if(s.throttle>.18||s.brake<.125||s.wrecked)s.reverseHold=0
-  }else if(!s.wrecked&&s.brake>.47&&speed<.16&&s.throttle<.05&&hand<.1&&s.d>.04){
+  }else if(!s.wrecked&&s.brake>.47&&speed<.16&&s.throttle<.05&&hand<.1&&s.d>floorOf(s)+.04){
     s.reverseHold+=dt
   }else s.reverseHold=0
   s.shift=max(0,s.shift-dt)
   const coupled=s.setRatio(s.wrecked)
   const back=s.gear<0
   const rev=cfg.redline
-  const throttle=back?(s.reverseHold>.39?s.brake:0):s.throttle
-  const brake=s.wrecked ? .845:back?(s.reverseHold<.39?max(.22,s.throttle):0):s.brake
+  const throttle=back?(s.reverseHold>.2?s.brake:0):s.throttle
+  const brake=s.wrecked ? .845:back?(s.reverseHold<.2?max(.22,s.throttle):0):s.brake
   s.brakeLight=s.wrecked?1:back?(s.throttle>.18?s.throttle:0):s.brake
   s.reverseLight=back&&!s.wrecked?1:0
   const idle=917+sin(8.7*s.time)*27+sin(14.5*s.time)*14+
@@ -97,7 +98,7 @@ function powertrain(s,cfg,dt){
   const hp=s.car.power
   const power=hp*745.7*.893/s.car.weight
   const coupledSpeed=cfg.gears[max(0,s.gear-1)]/3.6
-  const demand=back?-s.driveLoad*5.31*smooth(11.9,10.43,speed):
+  const demand=back?-s.driveLoad*5.31*smooth(13.9,12.2,speed):
     s.driveLoad*power*torque/coupledSpeed*(1-.83*shiftCut)*smooth(s.car.speed+2,s.car.speed-5,s.kmh)
   const drag=power/(s.car.speed/3.6)**3*speed*speed*.89+s.ride.wingDragN/s.car.weight
   const rolling=.129+.005*speed+s.ride.drag
@@ -159,6 +160,7 @@ export function resetChassis(s){
     curb:0,steerDemand:0,frontSlip:0,rearSlip:0,slipRatio:0,
     engineDamage:0,tyreDamage:[0,0,0,0],brakeDamage:0,suspension:0,lockF:0,lockR:0,spinF:0,spinR:0
   })
+  Object.assign(s,upright())
   resetRide(s)
   resetGround(s)
 }
@@ -166,6 +168,22 @@ export function resetChassis(s){
 // Coordinates use forward and right. Positive yaw and wheel lock turn right.
 // Relative yaw rotates the body from the centreline tangent. Turning on a
 // banked curve changes this tangent even with both wheels pointed straight.
+// A key is all or nothing, so the hands are modelled here. The wheel eases in
+// and out with no step in its speed. At pace a tap asks for a gentle change of
+// lane, and holding the key builds up to the same full lock as a stick.
+// Free drive may back up behind the start. Timed modes keep the line.
+const floorOf=s=>s.mode==='drive'?-90:0
+export const steerFeel=[.78,1,1.3]
+export function keySteer(s,turn,dt){
+  const speed=abs(s.vel),fast=smooth(14,58,speed),feel=steerFeel[s.steerFeel??1]??1
+  s.steerHeld=turn&&turn*(s.steerSide??0)>=0?(s.steerHeld??0)+dt:0
+  s.steerSide=turn
+  const reach=mix(1,.46,fast),build=smooth(.12,mix(.5,1.15,fast)/feel,s.steerHeld)
+  const goal=turn*mix(reach,1,build)
+  const omega=(turn===0?mix(13,8.5,fast):turn*s.angle<0?mix(15,11,fast):mix(12,7.5,fast))*feel
+  s.steerRate=(s.steerRate??0)+((goal-s.angle)*omega*omega-2*omega*(s.steerRate??0))*dt
+  s.angle=clamp(s.angle+s.steerRate*dt,-1,1)
+}
 export function stepChassis(s,input,dt){
   const cfg=setup[s.carId],car=lineup[s.carId]
   const auto=s.autopilot,tour=s.assist==='tour'
@@ -177,7 +195,11 @@ export function stepChassis(s,input,dt){
   s.throttle=damp(s.throttle,gas,gas>s.throttle?19:31,dt)
   s.hand=damp(s.hand,hand,hand>s.hand?13:8,dt)
   s.brake=damp(s.brake,stop,26,dt)
-  s.angle=damp(s.angle,turn,auto?19:turn===0?13.4:turn*s.angle<0?11.2:7.8,dt)
+  if(input.digital&&!auto)keySteer(s,turn,dt)
+  else{
+    s.steerRate=0;s.steerHeld=0
+    s.angle=damp(s.angle,turn,auto?19:turn===0?13.4:turn*s.angle<0?11.2:7.8,dt)
+  }
   const u=s.vel,v=s.sideVel,r=s.rot,speed=abs(u)
   const slope=grade(s.d)
   const incline=bank(s.d)-.00234*s.l
@@ -197,11 +219,18 @@ export function stepChassis(s,input,dt){
   // Its additional force changes the balance as well as total tyre load.
   const aft=wingDown*(cfg.front+.67/cfg.wb)
   const dragMoment=s.ride.wingDragN/car.weight*1.07
-  const transfer=clamp((s.ax*cfg.height+dragMoment)/(cfg.wb*g),-.255,.243)
-  const weightF=clamp(cfg.front-aft/g-transfer,.241,.782)
+  const transfer=clamp((s.ax*cfg.height+dragMoment)/(cfg.wb*g),cfg.bike?-.46:-.255,cfg.bike?.46:.243)
+  const weightF=clamp(cfg.front-aft/g-transfer,cfg.bike?.24:.241,cfg.bike?.90:.782)
   const lateralTransfer=clamp(abs(s.ay)/GRAVITY*.035,0,.063)
   const ride=sampleRide(s,cfg,dt,speed,cy,sy,weightF,g)
-  const [drive,brake,resistance]=powertrain(s,cfg,dt)
+  let [drive,brake,resistance]=powertrain(s,cfg,dt)
+  if(cfg.bike){
+    // Anti-wheelie and the weight on the back wheel cap what the tyres get.
+    const [most,stop]=pitchLimits(cfg,s.tcOn===false)
+    // Leaned over, the tyres have less left for drive and brakes.
+    const left=1-.72*smooth(.12,.85,abs(s.lean))
+    drive=min(drive,most*left+resistance);brake=min(brake,stop*left/16.42)
+  }
   const capacity=coefficient*g*(1-lateralTransfer)
   const front=capacity*ride.front,rear=capacity*ride.rear,grip=front+rear
   const a=cfg.wb*(1-cfg.front),b=cfg.wb*cfg.front
@@ -210,20 +239,24 @@ export function stepChassis(s,input,dt){
   const course=s.yaw+dir*beta
   const reverse=dir<0
   const inputMax=min(speed*.887*cfg.lock/cfg.wb,grip*(pilot?1.06:1.2)/max(3,speed))
-  const preview=curve(s.d+u*(auto ? .138:.103))
+  // A rider looks further ahead, by the time the bike needs to roll over.
+  const preview=curve(s.d+u*((auto ? .138:.103)+(cfg.bike ? .21:0)))
   // Timed sectors deliberately leave most of each turn to the driver.
   const feed=auto?1:s.racing?(tour ? .281:.143):(tour ? .889:.436)
   const rFeed=preview*u*feed/max(.82,1-s.l*preview)
-  const straighten=clamp(speed*.53,.06,pilot?3.92:2.89)
+  // The roll adds a delay, so the aids act more gently on two wheels.
+  const straighten=clamp(speed*.53,.06,pilot?3.92:2.89)*(cfg.bike ? .5:1)
   const headingError=clamp(course,-.47,.47)
   const aimAssist=reverse?0:(rFeed-straighten*headingError)
   const demand=(s.angle+s.alignment)*inputMax*dir+(1-.727*s.hand)*aimAssist
-  const target=clamp(demand,-inputMax*1.215,inputMax*1.215)
+  let target=clamp(demand,-inputMax*1.215,inputMax*1.215)
+  if(cfg.bike){target=leanInto(s,cfg.bike,target*dir,speed,dt)*dir;balance(s,cfg,s.tcOn===false,dt)}
   const low=1-smooth(3,10,speed)
   // Geometric lock, slip compensation, then a stabilizing rack correction.
   const kinematic=atan(cfg.wb*target/max(.61,speed))*dir
   const slipComp=target*speed*.00176*dir
-  const rateComp=clamp((target-r)*.098*dir,-.104,.104)
+  // The front wheel of a bike closes the gap between its lean and its turn.
+  const rateComp=cfg.bike?clamp((target-r)*.42*dir,-.16,.16):clamp((target-r)*.098*dir,-.104,.104)
   const manual=s.angle*cfg.lock
   const desired=mix(kinematic+slipComp+rateComp,manual,low)
   // The driver can oppose a damaged rack. A fresh tie-rod strike reaches
@@ -299,9 +332,9 @@ export function stepChassis(s,input,dt){
   let nextV=across*c-ahead*sn
   // At walking speed the longitudinal direction is governed by the clutch.
   if(u>=0&&s.gear>0&&nextU<0||u<=0&&s.gear<0&&nextU>0)nextU=0
-  if(speed<.137&&gas<.01&&s.reverseHold<=.39)nextU=0
+  if(speed<.137&&gas<.01&&s.reverseHold<=.2)nextU=0
   if((s.hand>.73||hand>.78)&&speed<.31)nextU=0
-  if(s.wrecked&&speed<.171||s.d===0&&nextU<0)nextU=0
+  if(s.wrecked&&speed<.171||s.d<=floorOf(s)&&nextU<0)nextU=0
   if(speed<7){
     const slowR=nextU*Math.tan(s.steer)/cfg.wb
     // At low road speed the tyres follow the rack only once lateral
@@ -322,9 +355,9 @@ export function stepChassis(s,input,dt){
   const forward=s.vel*c-s.sideVel*sn,right=s.vel*sn+s.sideVel*c
   s.lat=forward*sy+right*cy
   const progress=(forward*cy-right*sy)/(1-s.l*k)
-  s.d=clamp(s.d+progress*dt,0,LENGTH)
+  s.d=clamp(s.d+progress*dt,floorOf(s),LENGTH)
   s.l+=s.lat*dt
-  if(s.d===0&&s.vel<0)s.vel=0
+  if(s.d<=floorOf(s)&&s.vel<0)s.vel=0
   s.yaw+=.5*(r+s.rot)*dt-(heading(s.d)-rRoad)
   stepGround(s,cfg,dt)
   // Net acceleration loads the suspension. A parked car stays level.

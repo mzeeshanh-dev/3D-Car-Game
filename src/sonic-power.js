@@ -33,7 +33,7 @@ export function powerBank(rate){
     // Cross-plane V8: even firing, uneven banks. The paired pulses on one
     // side give the half-order burble.
     {name:'V8',rpm:6100,scale:1.13,lag:12.2,turbo:0,
-      spacing:[.75,.75,.75,.75,.75,.75,.75,.75],gain:[1.24,.79,1.12,1.18,.74,1.09,.83,1.21],
+      spacing:[1,1,1,1,1,1,1,1],gain:[1.24,.79,1.12,1.18,.74,1.09,.83,1.21],
       mountArm:[1.12,.41,-.86,1.02,-.47,-1.21,.38,-.71],height:.36,mix:.61,rock:1.18,torque:1.71,
       teeth:[14,20,27,34],outlet:214,mount:84,
       runner:[.21,-.24,.13,.19,-.27,.08,-.16,.22],
@@ -41,12 +41,40 @@ export function powerBank(rate){
       chamber:118,throat:476,flap:2440},
     // Turbo four with a long unequal manifold.
     {name:'I4',rpm:7600,scale:.918,lag:6.1,turbo:1.31,
-      spacing:[1.5,1.5,1.5,1.5],gain:[1.16,.88,1.07,.91],
+      spacing:[1,1,1,1],gain:[1.16,.88,1.07,.91],
       mountArm:[1.05,-.88,-.91,1.12],height:.37,mix:.57,rock:1.12,torque:1.42,
       teeth:[13,18,22,26,30,34],outlet:287,mount:113,
       runner:[-.17,.25,.13,-.21],
       ducts:[1.94,3.57,5.93],modes:[104,171,284,446,702,1130,2080],
-      chamber:158,throat:642,flap:3120}
+      chamber:158,throat:642,flap:3120},
+    // Two narrow V8s on one crank and four turbochargers: a dense, low roar.
+    {name:'W16',rpm:6900,scale:.60,lag:15.1,turbo:1.52,
+      spacing:Array(16).fill(1),gain:[1.12,.90,1.05,.97,1.10,.86,1.02,.99,1.08,.93,1.04,.88,1.13,.95,.98,1.00],
+      mountArm:[.71,.33,-.52,.64,-.29,-.77,.24,-.45,.68,.31,-.55,.61,-.33,-.72,.27,-.46],height:.33,mix:.78,rock:.41,torque:1.24,
+      teeth:[15,19,23,26,29,32,35],outlet:236,mount:92,
+      runner:[.05,-.07,.03,.08,-.04,-.06,.07,-.02,.04,-.05,.06,-.03,.02,-.08,.05,-.01],
+      ducts:[2.31,3.94,6.63],modes:[86,148,241,391,602,972,1810],
+      chamber:131,throat:588,flap:2660},
+    // Litre four with short pipes. Most of its voice is above 400 Hz.
+    {name:'S4',rpm:13800,scale:.72,lag:18.2,turbo:0,
+      spacing:[1,1,1,1],gain:[1.09,.94,1.04,.93],
+      mountArm:[.81,-.72,-.76,.88],height:.31,mix:.72,rock:.62,torque:.94,
+      teeth:[17,20,23,26,28,30],outlet:612,mount:203,
+      runner:[-.03,.05,.02,-.04],
+      ducts:[1.09,1.87,3.41],modes:[212,361,548,811,1190,2120,3460],
+      chamber:287,throat:1420,flap:5640},
+    // One small cylinder through a long chromed pipe.
+    {name:'70',rpm:9000,scale:.94,lag:9.4,turbo:0,
+      spacing:[1],gain:[1],mountArm:[1.05],height:.27,mix:.9,rock:.55,torque:.72,
+      teeth:[15,19,23,27],outlet:352,mount:174,runner:[0],
+      ducts:[1.62,2.94,4.87],modes:[168,297,461,704,1010,1760,2890],
+      chamber:241,throat:934,flap:4120},
+    // Parallel twin, 270 degree crank.
+    {name:'P2',rpm:9200,scale:1.02,lag:10.8,turbo:0,
+      spacing:[.75,1.25],gain:[1.10,.93],mountArm:[1.04,-.91],height:.42,mix:.84,rock:.92,torque:1.08,
+      teeth:[14,18,22,25,28,31],outlet:274,mount:128,runner:[-.06,.08],
+      ducts:[1.88,3.36,5.52],modes:[121,214,338,527,803,1390,2410],
+      chamber:176,throat:742,flap:3390}
   ]
   function tune(y,energy){
     let dc=0

@@ -134,13 +134,13 @@ export async function loadLampGlass(u){
   // mask for temporal reconstruction, bloom and the shutter pass.
   const moisture={value:0}
   const material=new T.ShaderMaterial({
-    name:'Verona · lens hardcoat',uniforms:{...u,lensMoisture:moisture},
+    name:'Cabin6 · lens hardcoat',uniforms:{...u,lensMoisture:moisture},
     vertexShader,fragmentShader,transparent:true,depthWrite:false,
     blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
     blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor
   })
   const root=new T.Group(),mesh=new T.Mesh(glass[0],material)
-  root.name='Verona · lamp covers'
+  root.name='Cabin6 · lamp covers'
   root.layers.set(2)
   root.matrixAutoUpdate=false
   root.visible=false
@@ -149,7 +149,7 @@ export async function loadLampGlass(u){
   root.add(mesh)
   const eye=new T.Vector3(),inverse=new T.Matrix4()
   function update(car,s,visible=true){
-    const geometry=glass[car.data.id]
+    const geometry=car.data.bike?null:glass[car.data.id]
     root.visible=!!(visible&&geometry&&!car.data.lite&&car.visible&&car.shell.visible&&
       !s.wrecked&&!car.panelDamage?.damaged&&!(s.damage>0||s.bodyWear>0))
     if(!root.visible)return

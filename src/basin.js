@@ -147,7 +147,7 @@ function parse(buffer,material){
     g.computeBoundingSphere()
     const m=new T.Mesh(g,material)
     m.position.set(-2048,0,-pole)
-    m.name='Lago / '+pole
+    m.name='Attabad / '+pole
     m.layers.set(6)
     m.renderOrder=18
     m.updateMatrixWorld(true)
@@ -174,19 +174,19 @@ class Basin{
     this.u=u
     this.material=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:common+skyFunctions+fragment,side:T.DoubleSide,uniforms:u})
     const root=this.root=new T.Group()
-    root.name='Shores of Lago di Sera'
+    root.name='Shores of Attabad Lake'
     this.tiles=[...parse(buf,this.material),...parse(cape,this.material)]
     for(const tile of this.tiles)root.add(tile)
     this.target=new T.WebGLRenderTarget(524,258,{depthBuffer:true})
-    this.target.texture.name='Lago / east bank reflection'
+    this.target.texture.name='Attabad / east bank reflection'
     this.cam=new T.PerspectiveCamera()
     this.cam.layers.set(6)
     this.temp=new T.Vector3()
     this.frame=0
     this.lastPos=new T.Vector3()
     this.q=new T.Quaternion()
-    u.lagoMap={value:this.target.texture}
-    u.lagoVP={value:new T.Matrix4()}
+    u.attabadMap={value:this.target.texture}
+    u.attabadVP={value:new T.Matrix4()}
   }
   update(r,camera,force,all,view){
     const c=this.cam,eye=camera.position,u=this.u
@@ -216,7 +216,7 @@ class Basin{
     c.fov=camera.fov+14;c.aspect=camera.aspect;c.near=8;c.far=camera.far
     c.view=camera.view
     c.updateProjectionMatrix();c.updateMatrixWorld()
-    u.lagoVP.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)
+    u.attabadVP.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)
     r.setRenderTarget(this.target)
     const clear=r.autoClear,alpha=r.getClearAlpha(),pass=u.passId.value
     try{
@@ -251,6 +251,6 @@ async function chart(name){
 }
 
 export async function loadBasin(u){
-  const [lake,cape]=await Promise.all([chart('lago'),chart('promontorio')])
+  const [lake,cape]=await Promise.all([chart('attabad'),chart('gulmit')])
   return new Basin(lake,u,cape)
 }

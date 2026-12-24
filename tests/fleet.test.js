@@ -26,7 +26,7 @@ test('Touring cars, crossovers and light vans keep the collision footprint and a
 })
 test('Traffic caching is indexed by the body shell and independent of the physics class',async()=>{
   const models=await fetchFleet((id,lite)=>({id,lite}))
-  assert.equal(models.length,10)
+  assert.equal(models.length,15)
   assert(models.every((v,i)=>v.id===i&&v.lite))
   const a={id:0,variant:3},b={id:0,variant:0}
   assert.notEqual(models[fleetKey(a)],models[fleetKey(b)])

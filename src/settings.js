@@ -21,6 +21,7 @@ export const groups=[
   ]],
   ['Driving',[
     ['assist','Handling','Tour helps you hold a line. Sport gives the rear wheels more freedom to slide.'],
+    ['steerFeel','Keyboard steering','How quickly the wheels answer the keys and touch buttons.'],
     ['abs','ABS','Off lets the wheels lock. A locked wheel stops later and does not steer.'],
     ['traction','Traction control','Off lets the driven wheels spin under power.'],
     ['stability','Stability control','Off gives you less help catching a slide.'],

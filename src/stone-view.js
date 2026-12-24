@@ -126,7 +126,7 @@ export class StoneView{
       }
       if(stems){
         // soil offset, gust along (1,.51), then the axis-to-up bias
-        // used by Argine. Each term is also multiplied by growth.
+        // used by Levee. Each term is also multiplied by growth.
         support+=.2001*abs(b)+.02255*abs(a+.51*c)+.062*abs(height*b-v)
       }
       const spare=-gap-support*growth-this.reserve-jitter*radius

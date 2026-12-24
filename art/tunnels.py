@@ -1,4 +1,4 @@
-"""STRADA | Gallerie del Passo Sera
+"""SHAHRAH | Tunnels of the Karakoram Highway
 The ten surveyed road tunnels. All artwork and meshes originate here.
 
 From the game root, after installing the project's dependencies:
@@ -23,8 +23,8 @@ MARK=time.perf_counter()
 N=496
 MARGIN=8
 NAMES=(
-    'Riva Bianca','Bosco dei Faggi','Vallombrosa','San Luca','Valgrande',
-    'Rocca Alta','Passo delle Aquile','Col di Ferro','Punta del Faro','Stella Maris'
+    'Satpara','Naltar','Gulmit','Karimabad','Nagar',
+    'Altit','Khunjerab','Sost','Shangrila','Attabad'
 )
 # Sample both the banked datum and the exposed cut faces at the exact
 # tessellation of the road. Blender +Y is the game's forward direction (−Z).
@@ -175,11 +175,11 @@ def paint_surfaces():
                 while g.textlength(title,font=font(size))>361:size-=1
                 g.text((293,42),title,font=font(size),anchor='mm',fill=white)
                 length=spans[i]['b']-spans[i]['a']
-                g.text((295,85),'GALLERIA    ·    '+str(length)+' m',font=font(25),anchor='mm',fill=white)
+                g.text((295,85),'TUNNEL    ·    '+str(length)+' m',font=font(25),anchor='mm',fill=white)
             elif i==10:
                 g.rectangle((31,14,115,98),outline=white,width=6)
                 runner(g,32,14,84,white)
-                g.text((242,56),'USCITA',font=font(48),anchor='mm',fill=white)
+                g.text((242,56),'EXIT',font=font(48),anchor='mm',fill=white)
                 g.polygon([(365,50),(434,50),(412,29),(428,22),(466,57),(428,92),(412,84),(434,65),(365,65)],fill=white)
             else:
                 g.rounded_rectangle((21,16,104,97),7,fill=white)
@@ -263,7 +263,7 @@ BRICK=material('Fired clay',2,'a76241')
 SILICA=material('Refractory brick',2,'9b8b76')
 SOOT=material('Smoke-darkened brick',2,'684331')
 MARBLE=material('Istrian stone',3,'d9ceba')
-PALE=material('Pietra serena',3,'bbb29d')
+PALE=material('Passu stone',3,'bbb29d')
 DARK=material('Basalt',3,'63635e')
 MORTAR=material('Lime mortar',3,'565452')
 BRASS=material('Burnished brass',5,'c79d55')
@@ -278,10 +278,10 @@ ORANGE=material('Safety orange',4,'e0641b')
 YELLOW=material('Traffic yellow',4,'f7c74d')
 RED=material('Signal vermilion',4,'a92615')
 GREEN=material('Emergency green',4,'146147')
-RUBY=material('Rosso ferro',4,'81392a')
+RUBY=material('Iron red',4,'81392a')
 SILVER=material('Pearl silver',4,'cfd4d3')
 PETROL=material('Oxidized bronze',4,'3e6e68')
-BLUE=material('Cobalto',4,'30496d')
+BLUE=material('Cobalt',4,'30496d')
 PAVING=material('Porphyry slabs',6,'817e76')
 WALK=material('Service flags',6,'a09889')
 TILE=material('Ivory porcelain',7,'e5e3d8')
@@ -298,12 +298,12 @@ SHALE=material('Shale and lichens',10,'616151')
 GNEISS=material('Fresh rock',10,'8b8477')
 LOUVRE=material('Vent louvres',11,'686b6b')
 GRATE=material('Storm grates',11,'45484a')
-SIGNS=[material('Galleria '+name,12+i,'ffffff') for i,name in enumerate(NAMES)]
-EXIT=material('Uscita',22,'ffffff')
+SIGNS=[material('Tunnel '+name,12+i,'ffffff') for i,name in enumerate(NAMES)]
+EXIT=material('Exit',22,'ffffff')
 SOS=material('SOS',23,'ffffff')
 CALL=material('112',24,'ffffff')
 ROTOR=material('Axial fan grille',25,'ffffff')
-SEAL_S=material('Sera • glazed seal',26,'ffffff')
+SEAL_S=material('Shahrah • glazed seal',26,'ffffff')
 STRIPES=material('Hazard enamel',27,'ffffff')
 LAMPS=[material('Banks • '+name,28,m['hue']) for name,m in zip(NAMES,spans)]
 ESCAPE=material('Exit glass',29,'66ffd3')
@@ -312,7 +312,7 @@ DAY=material('Utility light',29,'ffeec3')
 GLOW=material('Red reflector',30,'ff3114')
 PEARL=material('Reflective crystal',30,'ffe8b1')
 STATUS=material('Terminal LED',31,'8aff68')
-BANDS=[material('Galleria '+name+' • route colour',7,color) for name,color in zip(NAMES,(
+BANDS=[material('Tunnel '+name+' • route colour',7,color) for name,color in zip(NAMES,(
     '2e797f','a96732','2d5a8b','9e4735','32678d','576c50','27838c','a34426','2e5b91','385076'
 ))]
 
@@ -337,10 +337,10 @@ def atlas_uv(kind,uv):
 
 def make_materials():
     image=bpy.data.images.load(str(SURFACE))
-    image.name='Gallerie • architectural finishes and enamel signs'
+    image.name='Tunnels • architectural finishes and enamel signs'
     image.colorspace_settings.name='Non-Color'
     image.pack()
-    tree=bpy.data.node_groups.new('Gallerie • architectural relief','ShaderNodeTree')
+    tree=bpy.data.node_groups.new('Tunnels • architectural relief','ShaderNodeTree')
     for key,kind in [('Colour','NodeSocketColor'),('Cell','NodeSocketVector'),('Depth','NodeSocketFloat')]:
         tree.interface.new_socket(name=key,in_out='INPUT',socket_type=kind)
     for key,kind in [('Colour','NodeSocketColor'),('Surface','NodeSocketVector')]:
@@ -718,16 +718,16 @@ NARCS=24
 # Portal style, rise, face stone, trim, ceiling finish, wall facing, rib,
 # main course elevation. Historic drives have a steeper vaulted profile.
 profiles=[
-    ('riva',4.68,ASHLAR,MARBLE,CROWN,TILE,PALE,1.12),
-    ('bosco',4.93,ASHLAR,BRICK,SOOT,STUCCO,BRICK,1.02),
-    ('valle',4.45,FORM,WHITE,CARBON,ICE,ZINC,1.32),
-    ('luca',4.99,TERRA,MARBLE,SILICA,LIME,PALE,1.18),
-    ('roccia',4.76,CEMENT,WHITE,CROWN,ICE,STEEL,1.05),
-    ('rocca',4.91,GRANITE,PALE,CROWN,PLASTER,GRANITE,1.25),
-    ('aquile',4.87,FORM,WHITE,CARBON,TILE,SILVER,1.15),
-    ('ferro',4.59,ASHLAR,RUBY,CROWN,STUCCO,RUBY,1.08),
-    ('faro',4.79,SAND,MARBLE,BRICK,LIME,PALE,1.26),
-    ('stella',4.51,WHITE,BRASS,CARBON,TILE,SILVER,1.22)
+    ('satpara',4.68,ASHLAR,MARBLE,CROWN,TILE,PALE,1.12),
+    ('woodland',4.93,ASHLAR,BRICK,SOOT,STUCCO,BRICK,1.02),
+    ('valley',4.45,FORM,WHITE,CARBON,ICE,ZINC,1.32),
+    ('plaster',4.99,TERRA,MARBLE,SILICA,LIME,PALE,1.18),
+    ('rock',4.76,CEMENT,WHITE,CROWN,ICE,STEEL,1.05),
+    ('hunza',4.91,GRANITE,PALE,CROWN,PLASTER,GRANITE,1.25),
+    ('khunjerab',4.87,FORM,WHITE,CARBON,TILE,SILVER,1.15),
+    ('iron',4.59,ASHLAR,RUBY,CROWN,STUCCO,RUBY,1.08),
+    ('lighthouse',4.79,SAND,MARBLE,BRICK,LIME,PALE,1.26),
+    ('shangrila',4.51,WHITE,BRASS,CARBON,TILE,SILVER,1.22)
 ]
 def arc_point(c,angle,extra=.0):
     return (WIDTH+extra)*sin(angle),SPRING+(c.style[1]+extra)*cos(angle)
@@ -786,7 +786,7 @@ def lay_bore(c):
     for j in range(bays):
         centre=8*int((j+.5)*c.length/bays/8+.5)
         c.recesses.extend(((centre-8,1),(centre+8,-1)))
-    accent=.239 if style in ('valle','aquile','stella','faro') else .154
+    accent=.239 if style in ('valley','khunjerab','shangrila','lighthouse') else .154
     for s in (-1,1):
         x=s*WIDTH
         tiles=wall[0]==7
@@ -801,7 +801,7 @@ def lay_bore(c):
             c.lengthwise(u,v,course,[basal,wall,c.band,wall,c.band if tiles else BRASS,wall,PLASTER if tiles else CEMENT],
                          (.467,.91,.974,.998,.973,.983,.82,.59))
     c.section('Arch ribs • waterstops')
-    spacing=12 if style in ('ferro','stella') else 16
+    spacing=12 if style in ('iron','shangrila') else 16
     for t in range(8,c.length-3,spacing):
         if any(abs(t-d)<3 for d,_ in c.recesses):continue
         metal=rib[0] in (4,5)
@@ -1134,14 +1134,14 @@ class Mouth:
         self.style,self.rise,self.base,self.trim,*_=c.style
         self.title='Entrance' if self.f==1 else 'Exit'
         self.width=8.574
-        self.modern=self.style in ('valle','roccia','aquile','stella')
+        self.modern=self.style in ('valley','rock','khunjerab','shangrila')
     def at(self,x,y=0.,h=0.):
         return (self.f*x,self.d+self.f*y,h)
     def box(self,x,y,h,w,length,z,m,ao=1.,detail=0,omit=''):
         if self.f<0:omit=omit.translate(str.maketrans('lrfb','rlbf'))
         self.c.box(*self.at(x,y,h),w,length,z,m,ao,detail,omit)
     def plate(self,m,coords,y,depth,ao=1.,detail=0,back=False):
-        self.c.prism([self.at(x,y,h) for x,h in coords],(0,self.f*depth,0),m,ao,detail,True,back,self.style=='aquile')
+        self.c.prism([self.at(x,y,h) for x,h in coords],(0,self.f*depth,0),m,ao,detail,True,back,self.style=='khunjerab')
     def beam(self,p,q,w,h,m,ao=1.,detail=0):
         self.c.beam(self.at(*p),self.at(*q),w,h,m,ao,detail)
     def bar(self,p,q,r,m,n=7,detail=1,caps=False):
@@ -1267,9 +1267,9 @@ class Mouth:
         style=self.style
         c.section(self.title+' • voussoirs, keys and pilasters',True)
         top=self.top
-        blocks={'riva':25,'bosco':37,'luca':27,'rocca':21,'faro':29}[style]
-        heritage=style in ('luca','faro')
-        rock=style in ('riva','rocca')
+        blocks={'satpara':25,'woodland':37,'plaster':27,'hunza':21,'lighthouse':29}[style]
+        heritage=style in ('plaster','lighthouse')
+        rock=style in ('satpara','hunza')
         main=self.trim
         alternate=PALE if main!=PALE else MARBLE
         radius=.665 if heritage else .757
@@ -1286,10 +1286,10 @@ class Mouth:
             inner=.043 if key else .136
             depth=-.412 if key else float(c.rng.uniform(-.308,-.238))
             mat=MARBLE if key else main
-            if style=='rocca' and k%2==0:mat=DARK
-            if style=='faro' and k%3==0:mat=SAND
+            if style=='hunza' and k%2==0:mat=DARK
+            if style=='lighthouse' and k%3==0:mat=SAND
             if rock and k%6==1:mat=alternate
-            if style=='bosco' and k%7==3:mat=SILICA
+            if style=='woodland' and k%7==3:mat=SILICA
             poly=[arc_point(c,a,r) for a,r in [(u,inner),(u,far),(v,far),(v,inner)]]
             self.plate(mat,poly,depth,-depth-.067,.978,1)
         self.arc_trim([(radius+.028,-.096,main,.772,1),(radius+.046,-.205,main,.893,1),
@@ -1305,10 +1305,10 @@ class Mouth:
             ]:self.box(5.954*s,y,z,w,.47,h,material,.972,1,'b')
             for k in range(5):
                 self.box(5.88*s,-.319,.514+k*.452,.793,.134,.436,
-                         alternate if style=='rocca' and k%2 else main,.899,1,'b')
+                         alternate if style=='hunza' and k%2 else main,.899,1,'b')
             self.signal(5.898*s,4.259,BRASS if heritage else PETROL)
             # Stepped pilasters separating dressed stone and older masonry.
-            x=6.881 if style!='luca' else 6.587
+            x=6.881 if style!='plaster' else 6.587
             w=.738 if heritage else .655
             mat=main if heritage else self.base
             self.box(s*x,-.23,top*.509,w,.518,top*.938,mat,.84,0,'b')
@@ -1325,39 +1325,39 @@ class Mouth:
             self.bar((s*6.342,-.59,.377),(s*6.342,-.59,top-.296),.071,PETROL if heritage else STEEL,9,1,True)
             for z in (2.92,4.996,7.263):
                 self.box(s*6.342,-.446,z,.207,.484,.086,IRON,.923,2,'b')
-            if style=='bosco':
+            if style=='woodland':
                 self.box(4.197*s,-.097,top-.94,1.601,.247,.671,IRON,.811,1,'b')
                 self.front(4.197*s,-.24,top-.94,1.47,.529,LOUVRE,.879,1)
         # Layered cornice with a shadow gap and individual corbels.
         for z,y,b,m in [(top-.32,-.149,.172,main),(top-.199,-.256,.079,alternate),
                         (top-.085,-.366,.152,main),(top+.046,-.465,.117,PALE)]:
             self.box(0.,y,z,self.width*2+.18,-2.*y+.035,b,m,.971,1,'b')
-        if style in ('luca','faro','riva'):
+        if style in ('plaster','lighthouse','satpara'):
             for k in range(-13,14):
                 if abs(k)<2:continue
                 self.box(k*.504,-.276,top-.501,.185,.468,.282,main,.873,1,'b')
-        if style=='luca':
+        if style=='plaster':
             # Split pediment with stepped stone fascia and a bronze seal.
             self.plate(TERRA,[(-4.417,top-.039),(0.,top+1.246),(4.417,top-.039)],-.546,1.263,.937,0,True)
             for s in (-1,1):
                 self.beam((0.,-.647,top+1.24),(4.72*s,-.647,top-.064),.437,.201,MARBLE,.976,1)
                 self.beam((0.,-.646,top+1.068),(4.146*s,-.646,top-.085),.272,.13,PALE,.859,1)
             self.insignia(top+.274,.434,-.87)
-        elif style=='rocca':
+        elif style=='hunza':
             for k in range(-4,5):
                 w=1.109 if k==0 else .846
                 high=.757 if k==0 else .534
                 self.box(k*1.624,.058,top+high*.5,w,1.142,high,GRANITE,.948)
                 self.box(k*1.624,.058,top+high,w+.091,1.291,.117,PALE,.961,1)
             self.insignia(top-.38,.411,-.859)
-        elif style=='bosco':
+        elif style=='woodland':
             self.box(0.,-.026,top+.141,16.817,1.722,.182,BRICK,.968,1)
             self.box(0.,-.069,top+.237,16.714,1.848,.087,PETROL,.959,1)
             self.insignia(top-.621,.312,-.699)
         else:
             self.box(0.,-.337,top-.441,1.188,.694,1.191,MARBLE,.966,1,'b')
             self.insignia(top-.454,.436,-.893)
-            if style=='faro':
+            if style=='lighthouse':
                 for s in (-1,1):
                     for k in range(11):
                         x=(k*.373+2.146)*s
@@ -1406,9 +1406,9 @@ class Mouth:
         c=self.c
         c.section(self.title+' • precast shell and entrance collar',True)
         style=self.style
-        high=style=='aquile'
-        last=style=='stella'
-        catch=style=='roccia'
+        high=style=='khunjerab'
+        last=style=='shangrila'
+        catch=style=='rock'
         top=self.top
         metal=BRASS if last else STEEL
         feature=PETROL if high else BLUE
@@ -1495,7 +1495,7 @@ class Mouth:
     def build(self):
         self.shell()
         if self.modern:self.contemporary()
-        elif self.style=='ferro':self.steel_arch()
+        elif self.style=='iron':self.steel_arch()
         else:self.masonry()
 
 
@@ -1513,7 +1513,7 @@ def audit():
     bpy.ops.wm.open_mainfile(filepath=str(SOURCE),load_ui=False,use_scripts=False)
     scene=bpy.context.scene
     assert len(scene.collection.children)==len(spans)
-    images=[im for im in bpy.data.images if im.name.startswith('Gallerie')]
+    images=[im for im in bpy.data.images if im.name.startswith('Tunnels')]
     assert len(images)==1 and images[0].packed_file and images[0].packed_file.size==SURFACE.stat().st_size
     total=0;lights=0;meshes=0
     by_span={}
@@ -1562,7 +1562,7 @@ def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version=0
     scene=bpy.context.scene
-    scene.name='STRADA • Gallerie del Passo Sera'
+    scene.name='SHAHRAH • Tunnels of the Karakoram Highway'
     scene.unit_settings.system='METRIC'
     scene.render.threads_mode='FIXED'
     scene.render.threads=2

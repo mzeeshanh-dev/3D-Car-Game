@@ -41,7 +41,7 @@ function frameMomentum(a,b){
   return p
 }
 
-test('A parked chassis stays quiet on a grade and cannot reverse through the start',()=>{
+test('A parked chassis stays quiet on a grade and reverse stops a short way behind the start',()=>{
   const {s,get}=fixture({start:12911})
   advance(s,2.1)
   near(s.d,12911)
@@ -50,13 +50,12 @@ test('A parked chassis stays quiet on a grade and cannot reverse through the sta
   assert.equal(s.started,false)
   assert.equal(get('start').length,0)
   s.reset()
-  advance(s,2,{brake:1,turn:1})
-  assert.equal(s.d,0)
-  near(s.l,1.38)
-  near(s.yaw,0)
+  advance(s,2,{brake:1})
+  assert.ok(s.gear===-1&&s.d<-3)
+  advance(s,25,{brake:1})
+  assert.equal(s.d,-90)
   assert.equal(s.vel,0)
-  assert.equal(s.gear,1)
-  near(s.pitch,0)
+  s.reset()
   advance(s,2,{hand:1,turn:-1,throttle:1})
   near(s.d,0)
   near(s.l,1.38)
@@ -109,12 +108,12 @@ test('ABS preserves direction and wet tires require more distance on the same ro
 
 test('Brake hold selects reverse and throttle brings the gearbox back to first',()=>{
   const {s}=fixture({start:540})
-  advance(s,.3,{brake:1})
+  advance(s,.15,{brake:1})
   assert.equal(s.gear,1)
   assert.equal(s.vel,0)
   advance(s,1.7,{brake:1})
   assert.equal(s.gear,-1)
-  assert.ok(s.vel< -4&&s.vel>=-12.1&&s.d<538)
+  assert.ok(s.vel< -4&&s.vel>=-14.1&&s.d<538)
   assert.equal(s.reverseLight,1)
   near(s.brakeLight,0)
   advance(s,1.7,{throttle:1})
@@ -423,3 +422,21 @@ for(let car=0;car<3;car++)for(const traffic of [false,true]){
     else assert.equal(s.passes,0)
   })
 }
+
+test('A horn makes the car ahead in our lane give way, and nothing changes without it',async()=>{
+  const {Drive}=await import('../src/drive.js'),{hornOf}=await import('../src/vehicles/roster.ts')
+  const run=press=>{
+    const s=new Drive(),heard=[]
+    s.event=(type,data)=>{if(type==='horn')heard.push(data)}
+    s.reset(3000,'drive');s.vel=20;s.tick({throttle:.3})
+    const t=s.traffic.filter(t=>t.sign===1&&t.d>s.d).sort((a,b)=>a.d-b.d)[0]
+    t.d=s.d+45;t.speed=20
+    if(press){assert.equal(s.horn(),true);assert.equal(s.horn(),false)}
+    for(let i=0;i<120;i++)s.tick({throttle:.3,turn:s.pace(1/120).turn})
+    return {lane:t.targetLane,speed:t.targetSpeed,heard}
+  }
+  const quiet=run(false),loud=run(true)
+  assert.ok(loud.lane>quiet.lane+.3&&loud.speed<quiet.speed-1,JSON.stringify([quiet,loud]))
+  assert.deepEqual([quiet.heard,loud.heard],[[],['twin']])
+  assert.deepEqual([0,6,8,9].map(hornOf),['twin','melody','melody','beep'])
+})

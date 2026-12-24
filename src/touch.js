@@ -17,7 +17,7 @@ export function touchLayout(){
       '<button data-hold="right" aria-label="Steer right">'+icon('arrow',30)+'</button>'+
     '</div>'+
     '<div class="touchShift" id="paddles" hidden><button data-do="downshift" aria-label="Shift down">−</button><button data-do="upshift" aria-label="Shift up">+</button></div>'+
-    '<div class="touchDrive"><button data-hold="hand" aria-label="Handbrake">'+icon('brake',24)+'</button>'+pedal(false)+pedal(true)+'</div>'+
+    '<div class="touchDrive"><button data-do="horn" class="hornKey" aria-label="Horn">'+icon('horn',24)+'</button><button data-hold="hand" aria-label="Handbrake">'+icon('brake',24)+'</button>'+pedal(false)+pedal(true)+'</div>'+
     '</div>'
 }
 export function setTouch(root,p){
@@ -104,6 +104,7 @@ export class TouchDeck{
   clear(){
     for(const id of this.active.keys())this.end(id)
   }
+  get sliding(){for(const c of this.active.values())if(c.type==='steer')return true;return false}
   read(v){
     let left=0,right=0
     for(const c of this.active.values()){

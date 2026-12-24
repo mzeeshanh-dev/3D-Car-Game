@@ -5,7 +5,7 @@ import {absent} from './stubs.ts'
 export function openWater(u:any){
   const empty=new DataTexture(new Uint8Array(4),1,1)
   empty.name='Empty far shore';empty.needsUpdate=true
-  u.lagoMap={value:empty}
-  u.lagoVP={value:new Matrix4()}
+  u.attabadMap={value:empty}
+  u.attabadVP={value:new Matrix4()}
   return absent('far shore')
 }

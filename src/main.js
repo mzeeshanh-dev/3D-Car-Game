@@ -1,4 +1,4 @@
-import {profiles,pixelBudget} from './fidelity.js'
+import {profiles,pixelBudget,viewFor} from './fidelity.js'
 import {showPlates} from './plates.js'
 import {warmDevice,loaderProgress} from './warmup.js'
 import {Journey} from './journey.js'
@@ -21,6 +21,7 @@ import {Setup,isChallenge} from './ui/setup.ts'
 import {PerformanceOverlay} from './diagnostics/overlay.ts'
 import {cinematicPose,resetCinematic} from './camera/cinematic.ts'
 import {weatherPresets,timeNames} from './world/conditions.ts'
+import {onDevice,saveAll} from './offline.ts'
 import {takeLaunch} from './world/selection.ts'
 import {storageKey} from './world/storage.ts'
 import {Input} from './input.js'
@@ -36,8 +37,8 @@ const loader=document.getElementById('load')
 const saveKey=storageKey('settings')
 function settings(){
   const p={
-    abs:true,traction:true,stability:true,fov:1,cameraMove:1,mapZoom:1,overlay:false,engineVolume:.8,ambientVolume:.8,effectVolume:.8,
-    sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:true,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
+    abs:true,traction:true,stability:true,fov:1,cameraMove:1,steerFeel:1,mapZoom:1,overlay:false,engineVolume:.8,ambientVolume:.8,effectVolume:.8,
+    sky:0,weather:0,layout:0,difficulty:0,camera:0,car:0,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:false,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
     steering:0,reach:1,controlSize:1,contrast:1,leftPedals:false,
     muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,paints:lineup.map(c=>c.tint),designs:lineup.map(()=>designFor()),kits:lineup.map(()=>kitFor())
   }
@@ -45,7 +46,7 @@ function settings(){
   let data
   try{data=JSON.parse(localStorage.getItem(saveKey))}catch{}
   if(!data)return p
-  const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:timeNames.length-1,weather:weatherPresets.length-1,fov:2,cameraMove:2,mapZoom:2,car:lineup.length-1,assist:1,gearbox:1,camera:5,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1}
+  const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:timeNames.length-1,weather:weatherPresets.length-1,fov:2,cameraMove:2,steerFeel:2,mapZoom:2,car:lineup.length-1,assist:1,gearbox:1,camera:5,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1}
   for(const key in p){
     const value=data[key]
     if(typeof value==='boolean'&&typeof p[key]==='boolean')p[key]=value
@@ -66,7 +67,7 @@ function fatal(e){
     'WebGL 2 is unavailable. Enable graphics acceleration in your browser and refresh this page.':
     'The game could not load. '+(e?.message||'Please check the game files and refresh.')
 }
-export class Strada {
+export class Shahrah {
   constructor(){
     this.prefs=settings()
     this.pacer=new FramePacer()
@@ -100,13 +101,13 @@ export class Strada {
     this.dirty=true
   }
   async prepare(){
-    const report=loaderProgress(loader,document.getElementById('loadMessage'),!!window.__stradaFiles)
-    report(0,'Opening the route')
+    const report=loaderProgress(loader,document.getElementById('loadMessage'),!!window.__shahrahFiles)
+    report(0,onDevice?'Opening from this device':'Downloading once to this device')
     const game=this.game=new Renderer(canvas,v=>report(.54*v,v<.49?'Loading the landscape':'Preparing the road'))
     await Promise.all([game.prepare(this.prefs.quality,()=>{game.force=true;this.invalidate()}),this.trial.prepare(this.prefs.best,staging)])
     this.hud.chart.attach(game)
     this.workTimer=new WorkTimer(game.r.getContext())
-    const sample=this.audio.surfaceMaps(game.rig.u,game.r,game.funivia?.run)
+    const sample=this.audio.surfaceMaps(game.rig.u,game.r,game.malamjabba?.run)
       .then(()=>{this.state.sampleWater=game.trails.sample=this.audio.sonic.water})
     if(this.prefs.car)await this.select(this.prefs.car)
     else this.applyDesign()
@@ -140,6 +141,7 @@ export class Strada {
       if(staging)this.installStudio()
     }
     if(!staging)requestAnimationFrame(this.frame)
+    if(!staging)saveAll(game.handheld,()=>this.hud.toast('All game files are saved on this device',3))
     const checkpoint=()=>this.state.pair?this.duo.checkpoint():this.journey.checkpoint(this.state,true)
     addEventListener('pagehide',checkpoint)
     addEventListener('resize',()=>{this.plan=null;this.quality();game.resize();this.invalidate()})
@@ -232,7 +234,9 @@ export class Strada {
   }
   async select(id){
     if(id===this.state.carId||(this.state.competing||this.state.racing)&&this.state.started)return
-    await this.game.changeCar(id,this.prefs.paints[id])
+    const note=setTimeout(()=>this.ready&&this.hud.toast('Getting the '+lineup[id].name+' ready',20),350)
+    try{await this.game.changeCar(id,this.prefs.paints[id])}
+    finally{clearTimeout(note);if(this.ready)this.hud.toast(lineup[id].name,1)}
     this.state.select(id)
     this.prefs.car=id
     this.applyDesign()
@@ -251,17 +255,21 @@ export class Strada {
     this.save()
     this.invalidate()
   }
+  // 60, 30 or unlimited from Settings. A phone that still misses 60 after
+  // six seconds of lower resolution runs at an even 30, which looks smoother than 35 to 50.
+  get cadence(){return this.halfRate&&this.prefs.frameLimit===0?30:frameRates[this.prefs.frameLimit]}
   quality(){
     const g=this.game,q=this.prefs.quality
-    const rate=frameRates[this.prefs.frameLimit]||60
+    const rate=this.cadence||60
     if(!this.plan||q!==this.plan.profile||rate!==this.plan.rate){
+      if(this.plan&&q!==this.plan.profile)this.halfRate=false
       g.images?.select(q)
-      this.plan=resolutionPlan(profiles[q],g.canvas.clientWidth,g.canvas.clientHeight,devicePixelRatio,rate)
+      this.plan=resolutionPlan(viewFor(q,g.handheld),g.canvas.clientWidth,g.canvas.clientHeight,devicePixelRatio,rate)
       Object.assign(this.plan,{profile:q,rate})
       this.autoScale=this.plan.initial
       this.cooldown=0
     }
-    const {view,scale,mirrorScale,driving}=pixelBudget(q,this.autoScale,this.still,this.prefs.dynamic)
+    const {view,scale,mirrorScale,driving}=pixelBudget(q,this.autoScale,this.still,this.prefs.dynamic,g.handheld)
     if(g.view!==view||g.scale!==scale||g.mirrorScale!==mirrorScale||g.adaptive!==driving){
       this.workTimer?.reset()
       g.setFidelity(view,scale,mirrorScale,driving)
@@ -285,7 +293,7 @@ export class Strada {
     s.manual=p.gearbox===1
     if(!s.manual)s.request=0
     if(!s.competing)s.difficulty=p.difficulty
-    s.absOn=p.abs;s.tcOn=p.traction;s.scOn=p.stability
+    s.steerFeel=p.steerFeel;s.absOn=p.abs;s.tcOn=p.traction;s.scOn=p.stability
     s.trafficEnabled=p.traffic&&!s.racing&&!s.competing&&!s.pair
     this.challenge?.configure(s)
     g.fovScale=[.86,1,1.16][p.fov];g.sway=[.25,1,1.6][p.cameraMove]
@@ -328,7 +336,7 @@ export class Strada {
       if(!blob)throw new Error('Empty image')
       const a=document.createElement('a')
       a.href=URL.createObjectURL(blob)
-      a.download='Meridian - '+name+' - '+Date.now()+'.png'
+      a.download='Shahrah - '+name+' - '+Date.now()+'.png'
       a.click()
       setTimeout(()=>URL.revokeObjectURL(a.href),3000)
     }catch(error){
@@ -359,6 +367,7 @@ export class Strada {
       this.hud.nextMap=0
     }
     if(name==='recover')s.recover()
+    if(name==='horn')s.horn()
     if(name==='upshift'||name==='downshift')s.paddle(name==='upshift'?1:-1)
     if(name==='pilot'){
       if(s.competing)this.hud.toast('Cruise is off during races')
@@ -432,7 +441,7 @@ export class Strada {
   }
   measure(now,dt){
     const f=this.stats
-    const target=frameRates[this.prefs.frameLimit]||60
+    const target=this.cadence||60
     if(!f.start){f.start=now;return}
     f.count++
     // Include every interval in displayed FPS. Use only normal frame
@@ -445,6 +454,10 @@ export class Strada {
     const elapsed=now-f.start
     if(elapsed<1160)return
     this.fps=1000*f.count/elapsed
+    if(this.game.handheld&&target===60&&this.prefs.frameLimit===0&&!this.halfRate){
+      this.slow=this.fps<49?(this.slow||0)+1:0
+      if(this.slow>=5){this.halfRate=true;this.slow=0;this.quality()}
+    }
     if(this.prefs.dynamic&&now>this.cooldown&&f.seconds>.59){
       const next=nextScale(this.autoScale,this.plan,f,target,this.workTimer.cost())
       if(next!==this.autoScale){
@@ -493,7 +506,7 @@ export class Strada {
       if(s.racing&&!s.finished)this.trial.show(s,this.prefs.rival)
       const active=!!s.pair||s.wrecked||s.autopilot||Math.abs(s.vel)>.12||s.idle<1.6||(s.racing||s.competing)&&s.started
       if(!active&&!this.dirty&&now-this.lastDraw<65)return
-      if(!this.pacer.present(now,frameRates[this.prefs.frameLimit],this.dirty||s.finished))return
+      if(!this.pacer.present(now,this.cadence,this.dirty||s.finished))return
       if(active)this.measure(now,(now-this.lastDraw)*.001)
       else{this.fps=0;this.resetStats()}
       this.audio.update(s)
@@ -528,7 +541,7 @@ export class Strada {
 
 async function start(){
   const release=showPlates(loader)
-  try{const app=new Strada();await app.prepare()}finally{release()}
+  try{const app=new Shahrah();await app.prepare()}finally{release()}
 }
 
 export function launch(){return start().catch(fatal)}

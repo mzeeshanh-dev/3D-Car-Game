@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // Compound terminal shoots are individual four-corner branches. Tiny
-// independent rotations are authored in Passo.blend. Keep their attachment
+// independent rotations are authored in Karakoram.blend. Keep their attachment
 // points, pigment and axis identical for the hero and middle distances.
 export function relaxSprays(g){
   // The archive uses a uniform 32-bit file format. Tree draw indices can

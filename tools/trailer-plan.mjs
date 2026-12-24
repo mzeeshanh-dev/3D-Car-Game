@@ -1,4 +1,4 @@
-// STRADA · Passo Sera   /   Tre motori
+// SHAHRAH · Karakoram Highway   /   Three engines
 // The same Drive controller, suspension, collisions and road as the game.
 // No camera paths or controller inputs are installed in the playable build.
 import {Drive,TICK} from '../src/drive.js'
@@ -26,27 +26,27 @@ export const actionCuts=[clock(172.401),clock(174.246),clock(175.401)]
 // The record's repeating 15/8 figure has unequal subdivisions. Each cut
 // goes on a particular attack, including the brass accent after the crash.
 export const shots=[
-  cut('fari',scoreIn,2,8705,0,1,0,{ignition:true,shutter:.38}),
-  cut('verde',153.706,2,8705,0,1,1),
-  cut('radica',156.246,2,8730,19.5,.87,.94,{interior:true}),
-  cut('porto',157.861,2,8945,29,.976,.77,{lane:1.22}),
-  cut('via',160.631,0,0,0,1,1,{race:true,rollIn:.12}),
-  cut('fuga',162.476,0,0,0,.724,1,{race:true,rollIn:1.967}),
-  cut('curva',164.096,0,340,38,.68,.67,{lane:1.29}),
-  cut('orologio',165.711,0,3997,27,.865,.844,{lane:1.61,interior:true}),
-  cut('cascata',167.556,0,4081,31.25,.931,.526,{lane:1.33}),
-  cut('fondo',169.171,0,12158,39.56,.503,.64,{lane:1.26,sky:1,weather:1}),
-  cut('acqua',170.441,0,14038,56.5,.721,.93,{lane:1.53,sky:0,weather:0}),
-  cut('sbandata',171.476,0,14080,58,1,.16,{lane:1.55,sky:0,weather:0,crash:true,shutter:.48}),
-  cut('falco',176.096,1,15794,19,.49,.944,{lane:1.22,shutter:.55}),
-  cut('dieci',177.476,1,16230,24,.515,.981,{shutter:.585}),
-  cut('uscita',179.096,1,16671,36.4,.983,.67,{lane:1.61}),
-  cut('innesto',180.941,1,16849,42.816,.886,.988,{interior:true,weather:3}),
-  cut('neve',183.476,1,17143,32,.83,.504,{weather:3}),
-  cut('sfreccia',185.111,1,17924,37,.92,.78,{weather:3}),
-  cut('rossa',186.016,1,20167,39,.63,-.87,{sky:2,brakeHit:true}),
-  cut('punta',187.171,1,23599,29.4,.852,.8,{sky:2}),
-  cut('stella',189.481,1,23805,28.28,.839,.63,{sky:2})
+  cut('lamps',scoreIn,2,8705,0,1,0,{ignition:true,shutter:.38}),
+  cut('green',153.706,2,8705,0,1,1),
+  cut('walnut',156.246,2,8730,19.5,.87,.94,{interior:true}),
+  cut('borith',157.861,2,8945,29,.976,.77,{lane:1.22}),
+  cut('go',160.631,0,0,0,1,1,{race:true,rollIn:.12}),
+  cut('escape',162.476,0,0,0,.724,1,{race:true,rollIn:1.967}),
+  cut('bend',164.096,0,340,38,.68,.67,{lane:1.29}),
+  cut('clock',165.711,0,3997,27,.865,.844,{lane:1.61,interior:true}),
+  cut('naltar',167.556,0,4081,31.25,.931,.526,{lane:1.33}),
+  cut('far',169.171,0,12158,39.56,.503,.64,{lane:1.26,sky:1,weather:1}),
+  cut('water',170.441,0,14038,56.5,.721,.93,{lane:1.53,sky:0,weather:0}),
+  cut('slide',171.476,0,14080,58,1,.16,{lane:1.55,sky:0,weather:0,crash:true,shutter:.48}),
+  cut('baaz',176.096,1,15794,19,.49,.944,{lane:1.22,shutter:.55}),
+  cut('ten',177.476,1,16230,24,.515,.981,{shutter:.585}),
+  cut('exit',179.096,1,16671,36.4,.983,.67,{lane:1.61}),
+  cut('clutch',180.941,1,16849,42.816,.886,.988,{interior:true,weather:3}),
+  cut('snow',183.476,1,17143,32,.83,.504,{weather:3}),
+  cut('dart',185.111,1,17924,37,.92,.78,{weather:3}),
+  cut('red',186.016,1,20167,39,.63,-.87,{sky:2,brakeHit:true}),
+  cut('point',187.171,1,23599,29.4,.852,.8,{sky:2}),
+  cut('shangrila',189.481,1,23805,28.28,.839,.63,{sky:2})
 ]
 shots.forEach((s,i)=>{
   s.last=(shots[i+1]?.frame??frames)-1
@@ -59,48 +59,48 @@ function inside(eye,angles,fov,focus,stop=8.75){
 function camera(cue,s,t,frame){
   const e=ease(t),u=1-e
   switch(cue.name){
-    case 'fari':return lens(s,vec(e,[-1.093,.912,-2.666],[-.398,.728,-3.16]),
+    case 'lamps':return lens(s,vec(e,[-1.093,.912,-2.666],[-.398,.728,-3.16]),
       vec(t,[-.627,.747,-1.855],[-.534,.616,-2.035]),22.47+e*5.86,3.54,.031*u)
-    case 'verde':return lens(s,vec(e,[-1.18,.335,-6.186],[-3.362,.748,-4.76]),
+    case 'green':return lens(s,vec(e,[-1.18,.335,-6.186],[-3.362,.748,-4.76]),
       vec(t,[0,.634,-.541],[.065,.597,-.153]),22.465+1.3*t,3.15,-.015*e)
-    case 'radica':return inside(vec(e,[.019,1.022,.259],[-.29,1.051,.18]),
+    case 'walnut':return inside(vec(e,[.019,1.022,.259],[-.29,1.051,.18]),
       vec(e,[-.241,.285,.003],[-.164,.036,-.018]),45+6*t,.591+t*.088,8.48)
-    case 'porto':{
+    case 'borith':{
       const R=15.371+e*33.8,a=1.177+e*1.164
       return world(s,roadPoint(s.d-R*cos(a),s.l+R*sin(a),5.755+e*14.25),
         roadPoint(s.d+1.31-e*11.37,s.l-2.66-e*4.85,.961+e*3.1),29.61+e*2.15,6.31,-.042*u)
     }
-    case 'via':return lens(s,vec(e,[-.391,8.246,12.86],[-1.203,2.053,6.719]),
+    case 'go':return lens(s,vec(e,[-.391,8.246,12.86],[-1.203,2.053,6.719]),
       vec(t,[-1.758,.313,-4.66],[-.288,1.13,-.11]),38.885-3.85*e,6.3,.018*u)
-    case 'fuga':return lens(s,vec(e,[-3.578,.353,4.311],[-.18,.693,5.6]),
+    case 'escape':return lens(s,vec(e,[-3.578,.353,4.311],[-.18,.693,5.6]),
       vec(e,[.358,.67,.58],[-.347,.76,-1.16]),28.2+e*4.4,4.51,-.027*u)
-    case 'curva':{
+    case 'bend':{
       const d=363.21,xd=abs(s.d-d)
       return world(s,roadPoint(d,-4.012,.612),local(s,[0,.64+.015*xd,0]),mix(33,11.1,smooth(1.7,21,xd)),3.105,0)
     }
-    case 'orologio':return inside(vec(e,[-.448,1.077,.219],[-.208,1.071,.168]),
+    case 'clock':return inside(vec(e,[-.448,1.077,.219],[-.208,1.071,.168]),
       vec(e,[-.245,-.048,-.018],[-.22,-.317,.014]),51.4-8*t,1.09-e*.46)
-    case 'cascata':return world(s,roadPoint(s.d-9.48-e*4.77,-2.759,2.939+e*4.13),
+    case 'naltar':return world(s,roadPoint(s.d-9.48-e*4.77,-2.759,2.939+e*4.13),
       roadPoint(s.d+.46,2.486,1.231),30.75+7.128*e,7.44,-.031*u)
-    case 'fondo':return lens(s,vec(e,[-2.612,.563,2.209],[-2.109,.385,1.073]),[-.91,.37,1.314],36.402-1.42*e,3.35,.043*u)
-    case 'acqua':return lens(s,vec(e,[-1.537,.467,4.34],[.498,1.514,6.374]),
+    case 'far':return lens(s,vec(e,[-2.612,.563,2.209],[-2.109,.385,1.073]),[-.91,.37,1.314],36.402-1.42*e,3.35,.043*u)
+    case 'water':return lens(s,vec(e,[-1.537,.467,4.34],[.498,1.514,6.374]),
       vec(t,[.085,.678,1.651],[-.091,.783,-.712]),28.02+11.088*e,4.09,.025*u)
-    case 'sbandata':return impactCamera(cue,s,frame)
-    case 'falco':return lens(s,vec(e,[-1.792,.842,-2.985],[-2.794,.505,-5.793]),
+    case 'slide':return impactCamera(cue,s,frame)
+    case 'baaz':return lens(s,vec(e,[-1.792,.842,-2.985],[-2.794,.505,-5.793]),
       vec(e,[-.693,.703,-1.977],[-.021,.649,-.76]),22.975+5.23*e,3.8,.022*u)
-    case 'dieci':return lens(s,vec(t,[.723,2.366,1.632],[-.544,2.235,2.26]),[.015,.989,1.458],35.74,4.357,-.12+e*.154)
-    case 'uscita':return lens(s,vec(e,[-2.287,.539,5.341],[-.222,1.729,6.494]),
+    case 'ten':return lens(s,vec(t,[.723,2.366,1.632],[-.544,2.235,2.26]),[.015,.989,1.458],35.74,4.357,-.12+e*.154)
+    case 'exit':return lens(s,vec(e,[-2.287,.539,5.341],[-.222,1.729,6.494]),
       vec(t,[0,.73,.218],[.089,.63,-.585]),29.451+8.967*e,3.37,.016*u)
-    case 'innesto':return inside(vec(e,[-.348,1.092,.235],[-.373,1.11,.195]),
+    case 'clutch':return inside(vec(e,[-.348,1.092,.235],[-.373,1.11,.195]),
       vec(e,[-.36,.017,-.008],[-.099,-.059,.004]),38.5+18.06*e,.527+1.38*smooth(.28,.92,t),10.37)
-    case 'neve':return lens(s,vec(e,[-1.645,.747,5.938],[.062,2.089,8.094]),
+    case 'snow':return lens(s,vec(e,[-1.645,.747,5.938],[.062,2.089,8.094]),
       vec(e,[0,.914,.211],[.043,1.701,-1.513]),37.3+11.438*e,5.516,-.014*u)
-    case 'sfreccia':return world(s,roadPoint(s.d+8.802-e*15.512,14.127,5.746-e*2.613),
+    case 'dart':return world(s,roadPoint(s.d+8.802-e*15.512,14.127,5.746-e*2.613),
       roadPoint(s.d+.585,.993,1.004),18.517+5.475*t,4.121,.039-.078*e)
-    case 'rossa':return lens(s,vec(t,[.713,.684,4.1],[-.145,.906,3.752]),[.067,.781,2.112],17.89,3.816,-.019)
-    case 'punta':return lens(s,vec(e,[1.923,.487,-5.999],[3.273,1.413,-4.457]),
+    case 'red':return lens(s,vec(t,[.713,.684,4.1],[-.145,.906,3.752]),[.067,.781,2.112],17.89,3.816,-.019)
+    case 'point':return lens(s,vec(e,[1.923,.487,-5.999],[3.273,1.413,-4.457]),
       vec(t,[0,.667,-.51],[0,.803,-.195]),24.915+1.982*e,3.45,.014*u)
-    case 'stella':return world(s,roadPoint(s.d-6.957-13.844*e,2.662-e*1.1,1.485+e*4.29),
+    case 'shangrila':return world(s,roadPoint(s.d-6.957-13.844*e,2.662-e*1.1,1.485+e*4.29),
       roadPoint(s.d+2.444*e,.788-1.713*e,.772+e*1.67),29.273+e*7.7,5.795,-.016*u)
     default:throw Error('Missing camera')
   }
@@ -195,13 +195,13 @@ export function simulation(cue){
   s.vel=cue.vel
   s.rpm=max(955,s.setRatio(true))
   if(!cue.race)s.time=37.344+cue.index*13.861
-  if(cue.name==='innesto')s.manual=true
+  if(cue.name==='clutch')s.manual=true
   let pos=-preroll*TICK
   const track=[]
   const duration=cue.length/FPS
   for(let i=-preroll;i<=Math.ceil((cue.crash?1.7:duration*cue.rate)/TICK)+1;i++){
     pos=i*TICK
-    if(i===109&&cue.name==='innesto')assert(s.paddle(1))
+    if(i===109&&cue.name==='clutch')assert(s.paddle(1))
     if(i>=0)track.push(snapshot(s,cue))
     s.tick(controls(s,cue,pos),TICK)
     if(!cue.crash)assert(!hits.length&&!s.wrecked&&s.bodyWear===0&&abs(s.l)<3.54,cue.name+' off line at '+s.d)

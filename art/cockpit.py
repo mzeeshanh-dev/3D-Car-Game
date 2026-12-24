@@ -1,4 +1,4 @@
-"""Three Verona driver compartments for Lago.
+"""Three Cabin6 driver compartments for Attabad.
 
 Batch generation in Blender.  Run from project root
   node tools/cockpit-layout.mjs
@@ -40,7 +40,7 @@ if PREVIEW and not (AUDIT or STAGE):
     raise RuntimeError('Preview meshes have no AO. Add --audit or --stage to isolate the export.')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-sc.name = 'Verona • Driver compartments'
+sc.name = 'Cabin6 • Driver compartments'
 sc.unit_settings.system = 'METRIC'
 sc.unit_settings.scale_length = 1
 sc.render.resolution_x = 1920
@@ -59,7 +59,7 @@ bpy.context.preferences.filepaths.save_version = 0
     CHRONO, PRESSURE, VOLT,
     GLOVE_SEWN, BRASS, SADDLE, LIGHT_GUIDE, PORCELAIN, NEEDLE, BLACK_ICE, BRUSHED,
     BURL, MESH_INLAY, SUEDE, WELT, GLOVES_WELT, ABS_LAMP, TC_LAMP, BRAKE_LAMP, RAIN_LAMP,
-    VERDE, RIM_HIDE, ALLOY, OXBLOOD, DUCT, GLINT, GRAIN
+    JADE, RIM_HIDE, ALLOY, OXBLOOD, DUCT, GLINT, GRAIN
 ) = range(81)
 # Materials whose grain is measured in metres. The glove pads already have
 # their own charts along the fingers. Screen, label and wiper UVs are data.
@@ -74,7 +74,7 @@ swatches = [
     ('Instruments',0x27282b),('Auxiliary display',0x1e2529),('Engraving',0x959698),('Shift guide',0xd19227),
     ('Mirror',0x618f93),('Wing glass',0x648590),('Windscreen',0x618088),('Door glass',0x69808d),
     ('Caution',0xf1511c),('Knurl',0x4e5053),('Boss',0x1e1f21),('Chamfer',0x767579),
-    ('Piping',0x28272a),('Verona crest',0xb97e30),('Ceramic',0xe8e8ec),('Dashboard',0x29292c),
+    ('Piping',0x28272a),('Cabin6 crest',0xb97e30),('Ceramic',0xe8e8ec),('Dashboard',0x29292c),
     ('Speaker cloth',0x212324),('Horn pad',0x202327),('Vents',0x131416),('Dome lamp',0xb5af9c),
     ('Driver wiper',0x22252a),('Passenger wiper',0x22252a),('Driver blade',0x11151a),
     ('Passenger blade',0x11151a),('Lamp reveal',0x101214),
@@ -83,23 +83,23 @@ swatches = [
     ('French seam',0x898783),('Gusset shadow',0x0b0c0d),('Cuff script',0xdddcd7),
     ('Chronograph',0x151619),('Power delivery',0x181511),('Lateral load',0x181511),
     ('Glove quilting',0xa5957d),('Champagne alloy',0xb8996e),('Saddle leather',0x78492d),
-    ('Light guide',0xf3b877),('Ivory enamel',0xffe6bd),('Vermilion hand',0xf65325),
+    ('Light guide',0xf3b877),('Ivory enamel',0xffe6bd),('Anaar red hand',0xf65325),
     ('Obsidian',0x0e1114),('Satin alloy',0x929797),('Smoked walnut',0x543520),
     ('Speaker inlay',0x686b67),('Brushed microfibre',0x343338),('Welting',0x624636),
     ('Glove welting',0x4e4b46),('Anti-lock lens',0xd4a048),('Traction lens',0xcf8e2d),
     ('Brake lens',0xe14324),('Wet lens',0x6bb2c1),
     ('Bottle enamel',0x17603f),('Glazed wheel hide',0x703d21),('Turned aluminium',0xaea494),
-    ('Rosso enamel',0xaa241c),('Deep vent',0x0d0e10),('Satin lip',0x93999e),('Fine grained hide',0x201e1e)
+    ('Red enamel',0xaa241c),('Deep vent',0x0d0e10),('Satin lip',0x93999e),('Fine grained hide',0x201e1e)
 ]
 mats=[]
 for k,(name,color) in enumerate(swatches):
     m=bpy.data.materials.new(name)
     m.diffuse_color=tuple((((color>>x)&255)/255)**2.2 for x in (16,8,0))+(.12 if k in (CLEAR, SCREEN, GLASS) else 1,)
     m.metallic=.87 if k in (BRIGHT, INOX, TITANIUM, CHAMFER, KNURL, PAINT, BRASS, BRUSHED, MESH_INLAY, ALLOY, GLINT) else .08
-    m.roughness=.12 if k in (BRIGHT,PIANO,PAINT,CLEAR,LOGO,CARBON,SIDE,REAR,BLACK_ICE,BRASS,PORCELAIN,VERDE,OXBLOOD,CERAMIC) else .32 if k in (BRUSHED,BURL,MESH_INLAY,GLINT,ALLOY,RIM_HIDE) else .57
+    m.roughness=.12 if k in (BRIGHT,PIANO,PAINT,CLEAR,LOGO,CARBON,SIDE,REAR,BLACK_ICE,BRASS,PORCELAIN,JADE,OXBLOOD,CERAMIC) else .32 if k in (BRUSHED,BURL,MESH_INLAY,GLINT,ALLOY,RIM_HIDE) else .57
     mats.append(m)
 eye=V((-.345,-.18,1.105))
-NAMES=['Corsa 6S','Falco R','Strale 82']
+NAMES=['Shaheen 6S','Baaz R','Teer 82']
 PIVOTS=[(-.345,.306,.813,.272),(-.345,.296,.805,.233),(-.345,.318,.803,.321)]
 IDENT=Matrix.Identity(4)
 store=[[],[],[]]
@@ -374,7 +374,7 @@ def crest(x,y,z,rad):
     badge(-.00039,rad*1.023,BRASS if not track else TITANIUM)
     badge(-.00057,rad*.96,BLACK_ICE)
     badge(-.00073,rad*.87,BRUSHED if track else ALLOY)
-    for s,k in ((-1,VERDE),(1,OXBLOOD)):
+    for s,k in ((-1,JADE),(1,OXBLOOD)):
         inlay=[(.815,.604),(.677,.604),(.0,-.624),(.0,-.837)]
         extrude([(x+u*rad*s,z+v*rad) for u,v in inlay],y-.00091,.00048,.00011,k)
         arm=[(.0,-.429),(.463,.435),(.253,.435),(.0,-.017)]
@@ -1120,13 +1120,13 @@ def dashboard():
         defrost_grilles(xsec)
     side_vents()
     instruments_top()
-    if vintage:strale_furniture()
-    elif track:falco_spine()
-    else:corsa_shelf()
+    if vintage:teer_furniture()
+    elif track:baaz_spine()
+    else:shaheen_shelf()
     with part('Centre | rally trip counter' if vintage else 'Centre | climate and navigation stack'):
         if vintage:
             vent(.069,.475,.604,.279,.069,-.186,True)
-            with transform(local(STRALE_DECK,(-.245,0,-.188))):
+            with transform(local(TEER_DECK,(-.245,0,-.188))):
                 rib(0,-.0022,0,.301,.124,.006,.014,.0021,BRASS,4)
                 plate(0,-.006,0,.278,.095,.013,.009,.0018,BLACK_ICE)
                 rib(0,-.013,0,.272,.091,.012,.008,.0024,INOX)

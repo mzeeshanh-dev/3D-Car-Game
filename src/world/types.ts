@@ -23,6 +23,7 @@ export interface World{
   sections:Section[]
   finish:string
   extra:number       // paved half width beyond the 4.25 m two-lane road
+  road:string         // number on the signs, such as N 35
   lanes:number       // lanes per direction
   tunnels:Span[];bridges:Span[];towns:Span[];creeks:Span[];forests:Span[]
   canyons:Span[]

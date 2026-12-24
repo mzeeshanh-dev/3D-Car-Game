@@ -1,4 +1,4 @@
-// Passo Sera • a shot list and deterministically driven picture cars.
+// Karakoram Highway • a shot list and deterministically driven picture cars.
 // Authored only for the film. There is no prerecorded animation in the game.
 import {Vector3,Quaternion,Euler} from 'three'
 import {Drive,TICK} from '../src/drive.js'
@@ -19,19 +19,19 @@ const shot=(name,frame,d,vel,rate,power,extras={})=>({
 // Shot heads are the orchestral accents, not a row of equal-length holds.
 // Velocity is in m/s, rate controls how much simulation passes in a second.
 export const shots=[
-  shot('prima',0,1657,0,1,0,{lane:1.1,ignition:true,shutter:.41}),
-  shot('scatto',146,1657,0,1,1,{lane:1.1}),
-  shot('centro',293,1678,21,.42,.945,{shutter:.62}),
-  shot('lago',381,16,24.5,.893,.815,{lane:1.70}),
-  shot('cambio',527,201.5,27.75,.784,.91,{lane:1.64,interior:true}),
-  shot('torrente',702,4055,36,.892,.408,{shutter:.46}),
-  shot('volo',849,8982,32,.858,.589,{lane:.94}),
-  shot('dieci',995,10575,27,.56,.982,{lane:1.62,shutter:.644}),
-  shot('galleria',1083,16658,34.4,1,.544,{lane:1.28}),
-  shot('valico',1229,17228,20,.783,.741,{weather:3,lane:1.45}),
-  shot('freno',1404,20130,33,.61,-.87,{sky:2,brakeHit:true}),
-  shot('costa',1463,20641,28,.755,.943,{lane:1.61,sky:2}),
-  shot('sera',1551,23633,30.5,.83,.684,{lane:1.46,sky:2})
+  shot('first',0,1657,0,1,0,{lane:1.1,ignition:true,shutter:.41}),
+  shot('launch',146,1657,0,1,1,{lane:1.1}),
+  shot('centre',293,1678,21,.42,.945,{shutter:.62}),
+  shot('attabad',381,16,24.5,.893,.815,{lane:1.70}),
+  shot('shift',527,201.5,27.75,.784,.91,{lane:1.64,interior:true}),
+  shot('stream',702,4055,36,.892,.408,{shutter:.46}),
+  shot('flight',849,8982,32,.858,.589,{lane:.94}),
+  shot('ten',995,10575,27,.56,.982,{lane:1.62,shutter:.644}),
+  shot('tunnel',1083,16658,34.4,1,.544,{lane:1.28}),
+  shot('pass',1229,17228,20,.783,.741,{weather:3,lane:1.45}),
+  shot('brake',1404,20130,33,.61,-.87,{sky:2,brakeHit:true}),
+  shot('coast',1463,20641,28,.755,.943,{lane:1.61,sky:2}),
+  shot('evening',1551,23633,30.5,.83,.684,{lane:1.46,sky:2})
 ]
 shots.forEach((s,i)=>{
   s.last=(shots[i+1]?.frame??frames)-1
@@ -55,69 +55,69 @@ const world=(s,eye,aim,...args)=>lens(s,eye,aim,...args,false)
 function camera(shot,s,t){
   const e=ease(t),u=1-e
   switch(shot.name){
-    case 'prima':{
+    case 'first':{
       const a=vec(e,[-1.614,.887,-2.36],[-.772,.645,-3.427])
       const target=vec(t,[-.725,.66,-1.92],[-.574,.586,-1.959])
       return lens(s,a,target,19.5+e*5.2,3.8,.028*u)
     }
-    case 'scatto':{
+    case 'launch':{
       const a=vec(e,[-3.264,.673,-4.923],[-1.493,.335,-6.183])
       const face=vec(t,[0,.694,-.665],[0,.647,-.425])
       return lens(s,a,face,24.1-1.6*t,3.24,.012*u)
     }
-    case 'centro':{
+    case 'centre':{
       const a=vec(t,[-2.399,.366,2.046],[-2.442,.411,1.171])
       const target=vec(e,[-.937,.368,1.47],[-.899,.385,1.199])
       return lens(s,a,target,36+3*e,3.15,-.026)
     }
-    case 'lago':{
+    case 'attabad':{
       const a=vec(e,[-2.756,.881,4.959],[-.18,2.278,6.375])
       const aim=vec(e,[0,.669,1.155],[.1,.755,-.541])
       return lens(s,a,aim,30+13.46*e,4.78,.008*u)
     }
-    case 'cambio':{
+    case 'shift':{
       const glide=smooth(.08,.98,t)
       return {interior:true,eye:vec(e,[-.313,1.065,.222],[-.349,1.102,.157]),
         angles:vec(glide,[-.333,-.041,-.016],[-.097,-.02,0]),fov:36+22*glide,
         roll:0,stop:9.6,distance:.88,focus:.537+glide*1.6,pan:0}
     }
-    case 'torrente':{
+    case 'stream':{
       const eye=roadPoint(4095,-3.98,.824)
       const aim=local(s,[0,.677+1.073*Math.abs(t-.52),-.141])
       const gap=abs(s.d-4095)
       const fov=mix(46.765,12.41,smooth(.65,31,gap))
       return world(s,eye,aim,fov,3.7,0)
     }
-    case 'volo':{
+    case 'flight':{
       const theta=.775-.632*e
       const r=19.17+12.65*e
       const eye=roadPoint(s.d-r*sin(theta),s.l+r*cos(theta),11.66+11.46*e)
       const aim=roadPoint(s.d+2.374,s.l-.746,.714)
       return world(s,eye,aim,23.662+8.5*e,6.42,.043*u)
     }
-    case 'dieci':{
+    case 'ten':{
       const a=vec(t,[.672,2.36,1.622],[-.427,2.252,2.141])
       return lens(s,a,[.015,.989,1.458],35.74,4.357,-.12+e*.137)
     }
-    case 'galleria':{
+    case 'tunnel':{
       const a=vec(e,[-1.856,.447,5.785],[-.293,1.521,5.796])
       const aim=vec(e,[0,.73,.2],[0,.553,-.574])
       return lens(s,a,aim,27.56+8.692*e,3.24,.012*u)
     }
-    case 'valico':{
+    case 'pass':{
       const a=vec(e,[.18,2.953,7.166],[-2.965,1.238,5.463])
       const aim=vec(e,[0,.781,-.843],[0,.841,-.183])
       return lens(s,a,aim,42.1-9.16*e,6.1,-.016*e)
     }
-    case 'freno':{
+    case 'brake':{
       const a=vec(t,[.391,.677,3.846],[.084,.72,3.577])
       return lens(s,a,[.011,.776,2.244],15.54,3.741,-.021)
     }
-    case 'costa':{
+    case 'coast':{
       const a=vec(t,[2.034,.499,-5.736],[2.956,.871,-4.756])
       return lens(s,a,[0,.622,-.453],25.14+2.06*e,3.357,.013)
     }
-    case 'sera':{
+    case 'evening':{
       const g=1-(1-t)**1.92
       const a=vec(g,[2.399,1.058,4.995],[3.537,3.198,8.15])
       const aim=vec(g,[0,.614,1.094],[-.806,1.519,-1.04])

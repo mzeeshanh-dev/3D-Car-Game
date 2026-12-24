@@ -1,4 +1,4 @@
-"""STRADA | I ponti del Passo Sera
+"""SHAHRAH | Bridges of the Karakoram Highway
 Original road engineering and architecture in Blender. All dimensions in metres.
 
 Build with the project Python environment, then headless Blender:
@@ -44,10 +44,10 @@ def measure_route():
     return json.loads(subprocess.check_output([node,'--input-type=module','-e',survey],**opts))
 routes=measure_route()
 names=[
-    "Ponte dell'Alba","Viadotto delle Fonti","Ponte del Bosco",
-    "Ponte San Luca","Ponte del Vento","Viadotto della Rocca",
-    "Viadotto delle Aquile","Ponte di Ferro","Ponte dei Gabbiani",
-    "Ponte della Torre","Ponte della Stella"
+    "Hussaini Bridge","Nagar Viaduct","Naltar Bridge",
+    "Karimabad Bridge","Ganish Bridge","Hunza Viaduct",
+    "Khunjerab Viaduct","Sost Bridge","Passu Bridge",
+    "Shigar Bridge","Shangrila Bridge"
 ]
 
 def create_atlas():
@@ -157,7 +157,7 @@ def create_atlas():
                 ctx.text((188,58),'M D C C C L I I',font=font(39,True),anchor='mm',fill=white)
             im.paste(block,(0,sub*125+3))
         tile(i+8,age(im,.54),False)
-    # Old San Luca clock with three dial rings, individually placed Roman
+    # Old Karimabad clock with three dial rings, individually placed Roman
     # numerals, gilded hands and their cast shadows.
     def radial(r,a,ctr=188):return (ctr+r*sin(a),ctr-r*cos(a))
     def circle(ctx,r,col,w=0):
@@ -220,23 +220,23 @@ def finish(label,kind,hexcol):
     MAT_NAMES[p]=label
     return p
 
-VAPOUR=finish('Bianco • pearl fairing',0,'d6d3c8')
+VAPOUR=finish('White • pearl fairing',0,'d6d3c8')
 CEMENT=finish('Weathered concrete',0,'a39f96')
 DARK=finish('Understructure',0,'6f706d')
 STONE=finish('Ashlar • warm granite',1,'ad9b7f')
 ROCK=finish('Ashlar • slate',1,'847b6c')
 SLATE=finish('Basalt',1,'646366')
 IRON=finish('Cast iron',2,'373938')
-BLUE=finish('Laguna • painted box section',2,'376679')
-SAGE=finish('Bosco • painted box section',2,'3c574f')
-SAGE_L=finish('Bosco • rail trim',2,'546858')
-WINE=finish('Rosso • plate girders',2,'9f3c27')
-WINE_L=finish('Rosso • flashing',2,'be5536')
-CREAM=finish('Sera • white enamel',2,'d7d4ca')
+BLUE=finish('Lagoon • painted box section',2,'376679')
+SAGE=finish('Woodland • painted box section',2,'3c574f')
+SAGE_L=finish('Woodland • rail trim',2,'546858')
+WINE=finish('Red • plate girders',2,'9f3c27')
+WINE_L=finish('Red • flashing',2,'be5536')
+CREAM=finish('White enamel',2,'d7d4ca')
 OCHRE=finish('Primer',2,'ae702e')
 PAVING=finish('Mica granite',3,'988e7e')
 GUTTER=finish('Storm strip',3,'6d6c6d')
-VERDE=finish('Aged copper',4,'567974')
+JADE=finish('Aged copper',4,'567974')
 PATINA=finish('Aged copper • cap',4,'3e5a56')
 SILVER=finish('Brushed zinc',5,'958e84')
 SHALE=finish('Gunmetal',5,'515a60')
@@ -245,7 +245,7 @@ STAY=finish('Stainless stay',5,'ede5cf')
 WIRE_D=finish('Braided steel cable',5,'494745')
 GOLD=finish('Oiled bronze',5,'ac7a38')
 BRICK=finish('Terracotta',6,'bf7959')
-CREMA=finish('Pietra serena',7,'bdb4a0')
+CREMA=finish('Passu stone',7,'bdb4a0')
 MARBLE=finish('Istrian stone',7,'d3c8b3')
 BASALT=finish('Blue gneiss',7,'686865')
 BLACK=finish('Powder coat',7,'201f20')
@@ -256,10 +256,10 @@ LED=finish('Lamp • white',25,'fff8d8')
 PORT=finish('Aviation • vermilion',26,'ff2a0a')
 GLOW=finish('Reflector',27,'ff9817')
 PLATES=[finish(names[i],8+i,'ffffff') for i in range(len(names))]
-DATE=finish('MDCCCLII',19,'f0e2c6')
-DIAL=finish('Campanile • roman dial',20,'ffffff')
+DATE=finish('1978',19,'f0e2c6')
+DIAL=finish('Minaret • roman dial',20,'ffffff')
 CREST=finish('Eight-pointed star',21,'ffffff')
-SHUT=finish('Persiane • venetian shutter',22,'ffffff')
+SHUT=finish('Shutters • venetian shutter',22,'ffffff')
 MESH=finish('Inspection hatch',23,'c1bbb6')
 TILES=np.asarray([4.47,3.98,2.426,2.408,3.117,2.1,2.552,2.121]+[1.]*24,np.float32)
 TEX=None
@@ -267,7 +267,7 @@ TEX=None
 def surface_nodes():
     # A single material group keeps the editable Blender asset compact. The
     # browser's live lighting pass adds local moisture, glaze and reflections.
-    g=bpy.data.node_groups.new('Ponti • quarried and formed surfaces','ShaderNodeTree')
+    g=bpy.data.node_groups.new('Bridges • quarried and formed surfaces','ShaderNodeTree')
     for key,kind in [('Tint','NodeSocketColor'),('Offset','NodeSocketVector'),('Depth','NodeSocketFloat')]:
         g.interface.new_socket(name=key,in_out='INPUT',socket_type=kind)
     for key,kind in [('Colour','NodeSocketColor'),('Normal','NodeSocketVector')]:
@@ -307,7 +307,7 @@ def surface_nodes():
 def make_materials():
     global TEX
     TEX=bpy.data.images.load(str(SURFACE))
-    TEX.name='Ponti • aged masonry, painted metal, insignia'
+    TEX.name='Bridges • aged masonry, painted metal, insignia'
     TEX.pack()
     TEX.colorspace_settings.name='Non-Color'
     surface=surface_nodes()
@@ -897,7 +897,7 @@ def lamps(c,points,sides=(-1,1),historic=False,short=False):
             d=at
             if historic:
                 # The lamps sit beside the ashlar coping, never on a doorway
-                # or in the opening of a belvedere.
+                # or in the opening of a nazara.
                 def clear(z):
                     if min((z-c.a)%16,(c.a-z)%16)<.883:return False
                     return all(abs(z-p)>4.234 for p,k,_ in promenades[c.index] if k==s)
@@ -915,7 +915,7 @@ def lamps(c,points,sides=(-1,1),historic=False,short=False):
                 c.lathe(p,[(0,.216,IRON,.61),(.16,.211,IRON),(.214,.163,SILVER),(.689,.126,IRON),
                     (.814,.132,IRON),(.919,.081,GOLD),(3.46,.055,IRON),(3.582,.138,IRON),
                     (3.635,.118,GOLD),(3.748,.231,IRON),(4.274,.318,LIGHT),(4.309,.364,IRON),
-                    (4.382,.318,VERDE),(4.648,.066,PATINA),(4.813,.021,GOLD)],6,angle)
+                    (4.382,.318,JADE),(4.648,.066,PATINA),(4.813,.021,GOLD)],6,angle)
                 for k in range(6):
                     a=k*tau/6+angle
                     offset=Vector((cos(a),sin(a),0))
@@ -1287,7 +1287,7 @@ def bowstring(c):
     lamps(c,[a+1.214+(b-a-2.428)*between for a,b in zip(stations[:-1],stations[1:])],(-1,),short=True)
 
 def lookout(c,d,s,canopy=True):
-    # A cantilevered octagonal belvedere, projecting on the water side.
+    # A cantilevered octagonal nazara, projecting on the water side.
     x,y=c.basis(d)
     l=s*(c.w+1.228)
     p=c.p(d,l,.254)
@@ -1324,12 +1324,12 @@ def lookout(c,d,s,canopy=True):
         c.beam(v+UP*.337,b+UP*1.036,.033,.036,frame,UP,False)
         c.beam(b+UP*.337,v+UP*1.036,.033,.036,frame,UP,False)
     if canopy:
-        c.lathe(p,[(3.523,2.341,frame,.67),(3.616,2.51,frame),(3.697,2.558,VERDE),(3.797,2.569,GOLD),(3.898,2.167,VERDE),(4.598,.997,PATINA),(5.171,.322,PATINA),(5.671,.081,VERDE),(5.96,.028,GOLD)],8,orientation)
+        c.lathe(p,[(3.523,2.341,frame,.67),(3.616,2.51,frame),(3.697,2.558,JADE),(3.797,2.569,GOLD),(3.898,2.167,JADE),(4.598,.997,PATINA),(5.171,.322,PATINA),(5.671,.081,JADE),(5.96,.028,GOLD)],8,orientation)
         for q in offset:
             prev=None
             for z,r in ((3.83,2.478),(4.61,.984),(5.17,.339),(5.73,.074)):
                 here=p+q*r/2.143+UP*z
-                if prev:c.tube(prev,here,.041,VERDE,5)
+                if prev:c.tube(prev,here,.041,JADE,5)
                 prev=here
         c.tube(p+UP*3.048,p+UP*3.551,.077,IRON,6)
         c.tube(p+UP*2.844,p+UP*3.183,.178,LIGHT,8,.21,True)
@@ -1485,15 +1485,15 @@ def tower(c,d,s,scale=1.,clock=True):
     c.beam(base+(UP*15.25-east*1.012)*scale,base+(UP*15.25+east*1.012)*scale,.317*scale,.22*scale,OAK_DARK)
     story(17.494,.296,5.115,CREMA,.813)
     story(17.776,.311,5.44,PATINA,1.,.167)
-    c.lathe(base,[(h*scale,r*scale,mat) for h,r,mat in ((17.851,3.713,PATINA),(18.107,3.711,VERDE),(18.275,3.548,VERDE),(21.529,1.002,PATINA),(23.135,.391,VERDE),(23.768,.244,GOLD),(24.68,.041,GOLD))],4,pi*.25-c.row(d)[3])
+    c.lathe(base,[(h*scale,r*scale,mat) for h,r,mat in ((17.851,3.713,PATINA),(18.107,3.711,JADE),(18.275,3.548,JADE),(21.529,1.002,PATINA),(23.135,.391,JADE),(23.768,.244,GOLD),(24.68,.041,GOLD))],4,pi*.25-c.row(d)[3])
     for q in (-1,1):
         for r in (-1,1):
             axis=(east*q+north*r).normalized()
             a=base+(axis*3.59+UP*18.224)*scale
             b=base+(axis*1.046+UP*21.547)*scale
             t=base+(axis*.241+UP*23.642)*scale
-            c.tube(a,b,.064*scale,VERDE,5)
-            c.tube(b,t,.041*scale,VERDE,5)
+            c.tube(a,b,.064*scale,JADE,5)
+            c.tube(b,t,.041*scale,JADE,5)
 
 def gateway(c,d):
     # Old customs arch. The soffit springs behind the barrier and clears the
@@ -1527,7 +1527,7 @@ def gateway(c,d):
         c.footway_lights.append((p,1.))
         c.tube(p+UP*.419,p+UP*1.458,.032,IRON,6)
         c.lathe(p,[(-.411,.033,GOLD),(-.301,.239,PATINA),(-.249,.217,IRON),(.246,.27,LIGHT),
-                   (.272,.329,IRON),(.353,.294,VERDE),(.522,.07,PATINA),(.618,.055,GOLD)],8)
+                   (.272,.329,IRON),(.353,.294,JADE),(.522,.07,PATINA),(.618,.055,GOLD)],8)
         for i in range(8):
             axis=Vector((cos(i*tau/8),sin(i*tau/8),0))
             c.beam(p+axis*.218-UP*.272,p+axis*.273+UP*.254,.026,.031,IRON,axis,False)
@@ -1650,7 +1650,7 @@ def build_crossing(index,output):
     elif index==2:truss(c)
     elif index==3:
         arches(c,13)
-        c.section('Dogana di San Luca')
+        c.section('Karimabad customs house')
         tower(c,9118.,-1)
         gateway(c,9118.)
         c.section('Promenade and belvederes')
@@ -1659,7 +1659,7 @@ def build_crossing(index,output):
     elif index==4:bowstring(c)
     elif index==5:
         arches(c,10)
-        c.section('Colonnade over Val di Rocca')
+        c.section('Colonnade over Hunza Valley')
         for q in promenades[index]:lookout(c,*q)
         lamps(c,range(c.a+16,c.b-6,36),(-1,),True)
         lamps(c,range(c.a+34,c.b-6,36),(1,),True)
@@ -1668,7 +1668,7 @@ def build_crossing(index,output):
     elif index==8:cable_stayed(c,cable_stations[index],1)
     elif index==9:
         arches(c,6)
-        c.section('Punta delle Ore')
+        c.section('Shangrila Point')
         tower(c,22641.,1,.729,False)
         for q in promenades[index]:lookout(c,*q)
         lamps(c,[22537,22573,22609,22678],historic=True)
@@ -1685,7 +1685,7 @@ def audit():
     bpy.ops.wm.open_mainfile(filepath=str(SCENE),load_ui=False,use_scripts=False)
     scene=bpy.context.scene
     assert len(scene.collection.children)==len(routes)
-    maps=[image for image in bpy.data.images if image.name.startswith('Ponti')]
+    maps=[image for image in bpy.data.images if image.name.startswith('Bridges')]
     assert len(maps)==1 and maps[0].packed_file and maps[0].packed_file.size==SURFACE.stat().st_size
     total=0
     by_span={}
@@ -1732,7 +1732,7 @@ def run():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version=0
     scene=bpy.context.scene
-    scene.name='STRADA • The eleven crossings'
+    scene.name='SHAHRAH • The eleven crossings'
     scene.unit_settings.system='METRIC'
     scene.render.threads_mode='FIXED'
     scene.render.threads=2

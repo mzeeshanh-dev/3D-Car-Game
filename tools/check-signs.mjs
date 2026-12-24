@@ -11,12 +11,12 @@ import {readSurvey} from '../src/bridges.js'
 import {readTunnelSurvey} from '../src/tunnels.js'
 import {STRIDE,scatter} from '../src/scatter.js'
 import {habitatData} from '../src/nature.js'
-import {pietraData} from '../src/pietra.js'
-import {falesiaData} from '../src/falesia.js'
+import {passuData} from '../src/passu.js'
+import {rakaposhiData} from '../src/rakaposhi.js'
 
 globalThis.fetch=async p=>new Response(await readFile(new URL('../public/'+p,import.meta.url)))
 const habitat=await habitatData()
-const scree=await pietraData(),frost=await falesiaData()
+const scree=await passuData(),frost=await rakaposhiData()
 for(const g of frost){
   const pos=g.attributes.position,h=g.attributes.erosion
   for(let i=0;i<pos.count;i++)pos.setXYZ(i,pos.getX(i)+h.getX(i),pos.getY(i)+h.getY(i),pos.getZ(i)+h.getZ(i))

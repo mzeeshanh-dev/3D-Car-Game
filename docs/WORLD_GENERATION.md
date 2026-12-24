@@ -10,12 +10,14 @@ Each entry in `src/world/registry.ts` has a length, sections, a seed for the roa
 
 | World | Length | Lanes | Off-road | Character |
 | --- | --- | --- | --- | --- |
-| Passo Sera (Mountain) | 24 km | 1+1 | rails | The original route, unchanged |
-| Meridian 9 (Highway) | 16 km | 2+2 | 9 m | Overpasses, turbines, city |
-| Ember Basin (Desert) | 12 km | 1+1 | 24 m | Crests, canyon, oilfield |
-| Halcyon Coast | 12 km | 1+1 | rails | Cliffs, villages, two lighthouses |
-| Fernwald (Forest) | 9.6 km | 1+1 | rails | Narrow, wet, stream |
-| Norrland (Snow) | 12 km | 1+1 | 7 m | Snow, ice in the shade |
+| Karakoram Highway (Mountain) | 24 km | 1+1 | rails | The original road, with Pakistani landmarks |
+| M-1 Motorway (Highway) | 16 km | 2+2 | 9 m | Overpasses, turbines, city |
+| Skardu Cold Desert (Desert) | 12 km | 1+1 | 24 m | Crests, canyon, dunes, roadside mosque |
+| Makran Coastal Highway (Coastal) | 12 km | 1+1 | rails | Cliffs, villages, two lighthouses |
+| Kalam, Swat (Forest) | 9.6 km | 1+1 | rails | Narrow, wet, stream |
+| Deosai Snow Road (Snow) | 12 km | 1+1 | 7 m | Snow, ice in the shade |
+
+Landmark kits come from `art/landmarks.py`. Urdu place names are in `src/world/names.ts`, road numbers in the registry.
 
 To add one: append a record, run `node --test tests/worlds.test.js`, add its landmarks and a picture in `public/worlds/`.
 

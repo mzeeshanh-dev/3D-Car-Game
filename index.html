@@ -4,22 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#131818">
-  <title>Meridian Drive</title>
-  <meta name="description" content="A driving game that runs in the browser. Six environments, seven cars, real weather.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23131a1f'/%3E%3Cpath d='M7 25V8l9 11 9-11v17' fill='none' stroke='%23ffc353' stroke-width='3.6'/%3E%3C/svg%3E">
+  <title>Shahrah Drive</title>
+  <meta name="description" content="Drive the Karakoram Highway, Skardu, Swat, Deosai, the Makran coast and the M-1 in your browser. Nine cars, three motorbikes, real weather.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c4a2c'/%3E%3Cpath d='M2 26 11 9l5 8 4-6 10 15Z' fill='%23f4f1e4'/%3E%3Cpath d='M12 26c0-4 8-3 8-6 0-2-5-2-4-4' fill='none' stroke='%230c4a2c' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='25' cy='7' r='2.4' fill='%23f2a218'/%3E%3C/svg%3E">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
-  <canvas id="world" aria-label="Meridian driving game"></canvas>
+  <canvas id="world" aria-label="Shahrah driving game"></canvas>
   <main id="hud" hidden></main>
   <div id="overlay" hidden></div>
+  <div id="turn" role="dialog" aria-label="Turn your phone">
+    <svg width="112" height="112" viewBox="0 0 112 112" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="handset" x="36" y="16" width="40" height="80" rx="8"/><path d="M92 30a46 46 0 0 1 8 36m0 0 7-8m-7 8-9-5"/></svg>
+    <h2>Turn your phone sideways</h2>
+    <p lang="ur" dir="rtl">فون کو آڑا کریں</p>
+    <button id="turnNow">Play in landscape</button>
+    <p class="turnHelp">On iPhone, switch off the rotation lock first.</p>
+    <button id="turnSkip">Stay in portrait</button>
+  </div>
   <div id="load">
     <div id="plates" aria-hidden="true">
       <img class="plate" alt="">
       <img class="plate" alt="">
     </div>
     <div class="bootBlock">
-      <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 214 32" role="img" aria-label="Meridian" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linejoin="miter" stroke-miterlimit="3"><path d="M3 31V5l11 15L25 5v26M55 4H35v24h20M35 16h17M65 31V4h13q6 0 6 6.5t-6 6.5H65m10 0 10 14M96 2v28M107 4h9q11 0 11 12t-11 12h-9ZM138 2v28M148 31 159 5l11 26m-18-8h14M181 31V5l19 22V1"/></svg></div>
+      <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 209 32" role="img" aria-label="Shahrah" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linejoin="miter" stroke-miterlimit="3"><path d="M21 4H9q-6 0-6 6t6 6h7q6 0 6 6t-6 6H2M34 2v28M53 2v28M34 16h19M63 31 74 5l11 26m-18-8h14M95 2v28M114 2v28M95 16h19M126 31V4h13q6 0 6 6.5t-6 6.5H126m10 0 10 14M155 31 166 5l11 26m-18-8h14M187 2v28M206 2v28M187 16h19"/></svg></div>
       <p class="routeName" id="routeName"></p>
     </div>
     <div class="photoNote">
@@ -28,7 +40,7 @@
     </div>
     <div class="loadFooter">
       <aside class="boarding" aria-label="Driving controls">
-        <span><kbd>W</kbd> Drive</span><span><kbd>A</kbd><kbd>D</kbd> Steer</span><span><kbd>S</kbd> Brake</span><span><kbd>C</kbd> Camera</span><span><kbd>Esc</kbd> Menu</span>
+        <span><kbd>W</kbd> Drive</span><span><kbd>A</kbd><kbd>D</kbd> Steer</span><span><kbd>S</kbd> Brake</span><span><kbd>C</kbd> Camera</span><span><kbd>L</kbd> Horn</span><span><kbd>Esc</kbd> Menu</span>
       </aside>
       <div class="loadMeter">
         <p id="loadMessage" role="status">Opening the route</p>

@@ -6,7 +6,7 @@ export const kitNames=['Engine','Tyres','Brakes','Spoiler']
 export const kitOptions=[['Stock','Stage 1','Stage 2'],['Road','Sport','Winter'],['Stock','Vented','Track'],['None','Ducktail','Wing']]
 const power=[1,1.08,1.17],fade=[1,.68,.42]
 export type Kit=number[]
-/** The Corsa has an active wing; the Falco, Tarn and Ridgeback are fixed. */
+/** The Shaheen has an active wing; the Baaz, Markhor and Pahari 4x4 are fixed. */
 export const takesSpoiler=(slot:number)=>[2,3,5].includes(slot)
 export const kitFor=(saved?:any):Kit=>kitOptions.map((o,i)=>{const v=saved?.[i];return Number.isInteger(v)&&v>=0&&v<o.length?v:0})
 const cache=new Map<string,any>()

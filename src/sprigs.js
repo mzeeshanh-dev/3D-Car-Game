@@ -11,7 +11,7 @@ const V=T.Vector3,Matrix=T.Matrix4
 const limits=[130,109],stride=16
 
 async function archive(){
-  const data=await binary('./models/rami.bin')
+  const data=await binary('./models/boughs.bin')
   if(!data.ok)throw Error('Missing woodland geometry')
   const buf=await data.arrayBuffer(),b=new DataView(buf)
   if(b.getUint32(0,false)!==0x52414d31)throw Error('Invalid branch archive')
@@ -91,12 +91,12 @@ const order=(a,b)=>a.score-b.score
 export async function loadSprigs(u,habitat){
   const geometry=await archive()
   const root=new T.Group()
-  root.name='Rami • windward shoots'
+  root.name='Boughs • windward shoots'
   const mat=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:common+fragment,
     uniforms:{...u,shootRange:{value:1}},side:T.DoubleSide})
   const draw=geometry.map((g,i)=>{
     const mesh=new T.InstancedMesh(g,mat,limits[i])
-    mesh.name=i?'Abete':'Acero'
+    mesh.name=i?'Fir':'Maple'
     mesh.frustumCulled=false
     mesh.layers.set(7)
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)

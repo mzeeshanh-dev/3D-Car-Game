@@ -1,10 +1,10 @@
-# Meridian Drive
+# Shahrah Drive
 
-A 3D driving game that runs in the browser. Six environments, seven cars, changing weather, races and challenges. Built with three.js and WebGL 2.
+A 3D driving game that runs in the browser. Six environments in Pakistan, nine cars, three motorbikes, changing weather, races and challenges. Built with three.js and WebGL 2.
 
 ![Coastal environment](public/worlds/coastal.webp)
 
-Meridian Drive is built on [Strada](https://github.com/Leonxlnx/Strada) by Leonxlnx and the Strada contributors, under the MIT licence. It is an independent project and not the official Strada.
+Shahrah Drive is built on [Strada](https://github.com/Leonxlnx/Strada) by Leonxlnx and the Strada contributors, under the MIT licence. It is an independent project and not the official Strada.
 
 ## Run it
 
@@ -26,6 +26,7 @@ npm run dev
 | Z X | Shift down, up |
 | C | Camera |
 | Q E B | Look left, right, back |
+| L | Horn |
 | R | Recover and repair |
 | V | Cruise |
 | T, Tab | Map zoom, full map |
@@ -34,7 +35,9 @@ npm run dev
 | F3 | Performance panel |
 | Esc | Pause |
 
-Gamepad and touch are supported.
+Gamepad and touch are supported. Phones play in landscape.
+
+In a build, game files are kept on the device after their first download, so later starts work without a network. Day, night, rain and the rest are under New drive.
 
 ## More
 

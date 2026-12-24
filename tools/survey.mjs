@@ -5,23 +5,23 @@ import assert from 'node:assert/strict'
 import {CHUNK,LENGTH,STAGE,roadPoint,altitude,grade,curve,bank} from '../src/route.js'
 import {Landscape} from '../src/landscape.js'
 import {profiles} from '../src/fidelity.js'
-import {argineData} from '../src/argine.js'
+import {leveeData} from '../src/levee.js'
 import {loadSprigs} from '../src/sprigs.js'
 import {Nature,habitatData} from '../src/nature.js'
 import {STRIDE} from '../src/scatter.js'
-import {pietraData} from '../src/pietra.js'
-import {falesiaData} from '../src/falesia.js'
-import {loadSottobosco} from '../src/sottobosco.js'
+import {passuData} from '../src/passu.js'
+import {rakaposhiData} from '../src/rakaposhi.js'
+import {loadJhaari} from '../src/jhaari.js'
 import {markerSite} from '../src/alpine.js'
 import {climate} from '../src/climate.js'
 
 globalThis.fetch=async p=>new Response(await readFile(new URL('../public/'+p,import.meta.url)))
 const habitat=await habitatData()
-const world=new Landscape(),nature=new Nature(habitat,{},world,await falesiaData(),await pietraData(),await argineData())
+const world=new Landscape(),nature=new Nature(habitat,{},world,await rakaposhiData(),await passuData(),await leveeData())
 // All six view presets share a single traversal. Size the survey cache to
 // hold the union, with the same guard bands as the runtime's largest view.
 world.configure(profiles.at(-1))
-const understory=await loadSottobosco({})
+const understory=await loadJhaari({})
 const sprigs=await loadSprigs({},habitat)
 const camera={fov:51,aspect:1.7778}
 const metrics={},totals={},stats={time:0}
@@ -105,7 +105,7 @@ for(let d=0;d<=LENGTH;d+=CHUNK){
         budget+=tree.count*tree.geometry.index.count/3
       }
       add('Twigs:'+m.name,total,approach)
-      add('Rami:'+m.name,budget,approach)
+      add('Boughs:'+m.name,budget,approach)
       for(let j=0;j<nature.sets.length;j++){
         const o=nature.sets[j],row=counts[j],n=o.count
         if(m.name==='full'||m.orbit){
@@ -117,7 +117,7 @@ for(let d=0;d<=LENGTH;d+=CHUNK){
         budget+=row.triangles*n
       }
       understory.update(nature,m.orbit||false,true)
-      for(const [name,extra] of [['Relief',nature.falesia.layers],['Exposed',nature.pietra.layers],['Ground',understory.draw],['Bank',nature.banks.layers]]){
+      for(const [name,extra] of [['Relief',nature.rakaposhi.layers],['Exposed',nature.passu.layers],['Ground',understory.draw],['Bank',nature.banks.layers]]){
         let cost=0
         for(const m of extra){
           assert(m.count<=m.instanceMatrix.count)

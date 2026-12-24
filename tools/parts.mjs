@@ -16,7 +16,7 @@ try{
       const direct=r.renderBufferDirect
       const names=new Map()
       for(const [name,mat] of Object.entries(g.materials))names.set(mat,name)
-      for(const [name,thing] of Object.entries({sky:g.sky,car:g.car,body:g.reflector,crash:g.crashes.root,cabin:g.cockpit.root,town:g.villages.root,lake:g.basin.root,bridge:g.bridges.root,tunnel:g.tunnels.root,lift:g.funivia.root})){
+      for(const [name,thing] of Object.entries({sky:g.sky,car:g.car,body:g.reflector,crash:g.crashes.root,cabin:g.cockpit.root,town:g.villages.root,lake:g.basin.root,bridge:g.bridges.root,tunnel:g.tunnels.root,lift:g.malamjabba.root})){
         thing.traverse(o=>names.set(o,name))
       }
       for(const [i,o] of g.nature.sets.entries())names.set(o,i<5?'hero':i<9?'stone':i<11?'scree':i===11?'fern':i<17?'cover':i===17?'poster':'crown')

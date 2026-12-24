@@ -1,4 +1,4 @@
-// Lago di Sera towns. The authored kit and its atlas live in art/Villages.blend.
+// Attabad Lake towns. The authored kit and its atlas live in art/Villages.blend.
 // Each street block has one draw per pass. Merge the models on demand so the
 // rest of the 24 km drive never pays for a full town's detailed geometry.
 import * as T from 'three'
@@ -15,9 +15,9 @@ const MAP_W=2048, MAP_H=4096, PAVING_Y=2224
 
 function villageSurface(u,atlas,shelter){
   atlas.anisotropy=4
-  atlas.name='Case di lago'
+  atlas.name='Lake houses'
   return new T.ShaderMaterial({
-    name:'Lago / painted lime, timber and masonry',
+    name:'Attabad / painted lime, timber and masonry',
     uniforms:{...u,village:{value:atlas},shadowAtlas:{value:shelter}},
     vertexShader:`
       attribute vec4 info;
@@ -49,7 +49,7 @@ function villageSurface(u,atlas,shelter){
         gl_Position=projectionMatrix*(modelViewMatrix*vec4(p,1.));
       }`,
     fragmentShader:common+`
-      uniform sampler2D village,shadowAtlas,luce,tramonto;
+      uniform sampler2D village,shadowAtlas,skyday,skydusk;
       varying vec3 P,N,Tint;
       varying vec2 repeatUV,shadeUV;
       flat varying float tile,occupied;
@@ -107,7 +107,7 @@ function villageSurface(u,atlas,shelter){
           vec3 R=reflect(-V,n);
           vec3 sky=bounce*smoothstep(-.32,.623,R.y)*(.251+.71*pow(1.-sat(dot(V,n)),4.));
           vec2 pano=vec2(atan(R.x,-R.z)*.15915494+.5,(asin(clamp(R.y,-.99,.99))+.045)*.619);
-          vec3 glassSky=mix(texture2D(luce,pano).rgb,texture2D(tramonto,pano).rgb,dusk);
+          vec3 glassSky=mix(texture2D(skyday,pano).rgb,texture2D(skydusk,pano).rgb,dusk);
           sky+=glassSky*(.131+.217*sat(R.y))*smoothstep(-.13,.185,R.y);
           vec3 inside=vec3(.758,.436,.154)*(tile==11.?.231+.634*dusk:dusk*occupied);
           col+=(sky+inside)*(1.-im.a);
@@ -170,21 +170,21 @@ async function unpack(buffer){
 // All dimensions are local to the front entrance of the Blender object.
 // The lateral axis follows the street, depth goes into the building.
 const widths={
-  Luna:12.15,Fiori:8.73,Albergo:16.7,Stella:11.15,Belvedere:14.12,Cicli:9.38,Sole:11.35,
-  Gelato:10.61,Pane:8.91,Castello:10.28,Rocca:14.07,Libri:12.35,Alba:13.49,Rosa:9.56,
-  Pineta:10.45,SanLuca:9.5,Bottega:10.28,DuePini:13.42
+  Chenar:12.15,Gulab:8.73,Musafir:16.7,Shangrila:11.15,Nazara:14.12,Saikal:9.38,Suraj:11.35,
+  Kulfi:10.61,Tandoor:8.91,Qila:10.28,Hunza:14.07,Kitab:12.35,Subah:13.49,Rosa:9.56,
+  Deodar:10.45,Karimabad:9.5,Dukaan:10.28,DoChinar:13.42
 }
 const region=[
-  ['Luna','Rosa','Gelato','Belvedere','Cicli','Alba','Sole','Fiori','Pane'],
-  ['DuePini','Bottega','Castello','Albergo','Sole','Rosa','Belvedere','Cicli','Fiori'],
-  ['Libri','Fiori','Luna','SanLuca','Albergo','Castello','Cicli','Pane','Sole','Rosa','Bottega','Alba','Gelato','DuePini'],
-  ['Stella','Cicli','Luna','Belvedere','Pineta','Castello','Fiori','Rosa','Libri'],
-  ['Alba','DuePini','Libri','Pineta','Pane','Belvedere','Stella','Castello','Rosa','Fiori','Sole'],
-  ['Stella','Castello','Cicli','Rocca','Pineta','Sole','Rosa','Pineta'],
-  ['Rocca','Stella','Pineta','Cicli','Castello','Rosa','Stella','Pineta'],
-  ['Rocca','Pineta','Castello','Stella','Cicli','Pineta'],
-  ['Albergo','Bottega','Gelato','Alba','Rosa','Sole','Castello','DuePini','Luna','Libri','Pane','Belvedere'],
-  ['Fiori','Belvedere','Rosa','Alba','DuePini','Pane','Luna','Sole','Gelato']
+  ['Chenar','Rosa','Kulfi','Nazara','Saikal','Subah','Suraj','Gulab','Tandoor'],
+  ['DoChinar','Dukaan','Qila','Musafir','Suraj','Rosa','Nazara','Saikal','Gulab'],
+  ['Kitab','Gulab','Chenar','Karimabad','Musafir','Qila','Saikal','Tandoor','Suraj','Rosa','Dukaan','Subah','Kulfi','DoChinar'],
+  ['Shangrila','Saikal','Chenar','Nazara','Deodar','Qila','Gulab','Rosa','Kitab'],
+  ['Subah','DoChinar','Kitab','Deodar','Tandoor','Nazara','Shangrila','Qila','Rosa','Gulab','Suraj'],
+  ['Shangrila','Qila','Saikal','Hunza','Deodar','Suraj','Rosa','Deodar'],
+  ['Hunza','Shangrila','Deodar','Saikal','Qila','Rosa','Shangrila','Deodar'],
+  ['Hunza','Deodar','Qila','Shangrila','Saikal','Deodar'],
+  ['Musafir','Dukaan','Kulfi','Subah','Rosa','Suraj','Qila','DoChinar','Chenar','Kitab','Tandoor','Nazara'],
+  ['Gulab','Nazara','Rosa','Subah','DoChinar','Tandoor','Chenar','Suraj','Kulfi']
 ]
 const closeOnly=new Set(['menu','bicycle','market','cafe','planter','bench','leaves','drain'])
 const plaza=[null,{d:3361,side:1,tower:true},{d:8217,side:-1,chapel:true,tower:true},null,
@@ -193,7 +193,7 @@ const gateway=[null,null,8417,null,null,null,null,null,null,null]
 const marketPlots=[2245,3359,8127,8318,10796,21665]
 const density=[.43,.58,.72,.44,.53,.27,.25,.19,.52,.33]
 const pavement=l=>.124+clamp((Math.abs(l)-4.616)*.037,0,.202)
-const tintOptions=[cm(1),cm(.923,.976,.998),cm(.998,.912,.832),cm(.846,.861,.875),cm(1.034,.976,.963),cm(.961,.914,.889)]
+const tintOptions=[cm(1),cm(.923,.976,.998),cm(.97,.95,.90),cm(.846,.861,.875),cm(1.02,.99,.965),cm(.93,.93,.90)]
 const sideHeading=(d,side)=>heading(d)+side*Math.PI*.5
 
 class StreetBlock {
@@ -306,7 +306,7 @@ class StreetBlock {
     if(this.mesh){this.mesh.geometry.dispose();this.mesh.geometry=g}
     else{
       this.mesh=new T.Mesh(g,material)
-      this.mesh.name='Case di lago • '+Math.round(this.start)+' m'
+      this.mesh.name='Lake houses • '+Math.round(this.start)+' m'
       this.mesh.position.copy(this.center)
       this.mesh.updateMatrix()
       this.mesh.matrixAutoUpdate=false
@@ -427,7 +427,7 @@ function cable(block,a,b,sag,flags=false){
 
 // Reserve the church square, gateway and route marker before dividing plots.
 // Compensate for the shorter inside arc at the BACK of the houses, so corners
-// stay apart even on the two tight bends in Passo delle Aquile.
+// stay apart even on the two tight bends in Khunjerab Pass.
 function roadside(start,end,id){
   const count=Math.ceil((end-start)/80),width=(end-start)/count
   const blocks=Array.from({length:count},(_,i)=>new StreetBlock(start+i*width,start+(i+1)*width))
@@ -480,16 +480,16 @@ function roadside(start,end,id){
             const p=local(x)
             place(prop,p,s,l-depth,pavement(l-depth)+.012,angle)
           }
-          if(name==='Bottega'||name==='Pane'||name==='Fiori'){
+          if(name==='Dukaan'||name==='Tandoor'||name==='Gulab'){
             decor('market',-span*.327,1.377)
             decor('menu',span*.341,1.773,.741*s)
-          }else if(name==='Luna'||name==='DuePini'||name==='Gelato'){
+          }else if(name==='Chenar'||name==='DoChinar'||name==='Kulfi'){
             decor('cafe',-span*.31,1.499,.031)
             decor('menu',span*.378,1.536,.847*s)
-          }else if(name==='Cicli'){
+          }else if(name==='Saikal'){
             decor('bicycle',-2.057,.784,-.187)
             decor('bicycle',.37,.881,-.341)
-          }else if(name==='Albergo'||name==='Alba'){
+          }else if(name==='Musafir'||name==='Subah'){
             decor('planter',-span*.307,1.717)
             decor('planter',span*.307,1.717)
           }else if(rng()<.543){
@@ -549,10 +549,10 @@ function roadside(start,end,id){
   if(church){
     const {d,side:s}=church
     if(church.chapel){
-      place('Cappella',d,s,9.587,.071)
+      place('Masjid',d,s,9.587,.071)
       for(const j of [-1,1])place('moor',d+j*4.716,s,6.574)
     }
-    if(church.tower)place('Torre',d+(church.chapel?8.952:1.174),s,9.147,.145)
+    if(church.tower)place('Minar',d+(church.chapel?8.952:1.174),s,9.147,.145)
     place('basin',d-(church.chapel?8.773:4.562),s,8.225)
     place('bench',d-12.181,s,8.815)
     if(!church.chapel)place('bench',d+5.872,s,9.636)
@@ -586,13 +586,13 @@ export async function loadVillages(u,renderer,images){
   const shelter=streetShadows(blocks,ao)
   const plots=[]
   for(const block of blocks)for(const obj of block.items){
-    const width=widths[obj.id]||{Torre:4.315,Cappella:11.647}[obj.id]
+    const width=widths[obj.id]||{Minar:4.315,Masjid:11.647}[obj.id]
     if(width)plots.push({d:obj.d,l:obj.l,width:width*obj.sx,depth:7.08*obj.sz})
   }
   const material=villageSurface(u,atlas,shelter)
   renderer?.initTexture(atlas);renderer?.initTexture(shelter)
   const root=new T.Group()
-  root.name='Case di lago'
+  root.name='Lake houses'
   let last=-Infinity,warming=false
   function update(d){
     if(!warming&&Math.abs(d-last)<.71)return
@@ -675,10 +675,10 @@ function streetShadows(blocks,pixels){
         const [rx,ry,r,p]=foot[id]
         stamp(s,d,q,rx*sx,ry*sy,r,p)
       }else{
-        const w=(widths[id]||{Torre:4.315,Cappella:11.647}[id])*sx
+        const w=(widths[id]||{Minar:4.315,Masjid:11.647}[id])*sx
         stamp(s,d,q+3.4,w*.5,3.54,.79,.819)
-        if(id==='Albergo'||id==='Alba')stamp(s,d,q-.226,w*.47,1.064,.546,.671)
-        if(id==='Cappella')stamp(s,d,q-.324,3.133,1.31,.478,.747)
+        if(id==='Musafir'||id==='Subah')stamp(s,d,q-.226,w*.47,1.064,.546,.671)
+        if(id==='Masjid')stamp(s,d,q-.324,3.133,1.31,.478,.747)
       }
     }
     for(let k=0;k<n;k++){

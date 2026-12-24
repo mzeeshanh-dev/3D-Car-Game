@@ -1,4 +1,4 @@
-// Passo • small-scale contact field for the two verges. Surveyed on the
+// Karakoram • small-scale contact field for the two verges. Surveyed on the
 // landscape worker. Every tile is on the SAME world-space lattice; filtering
 // uses the two triangles of each visible shoulder cell, not a noise proxy.
 import {CHUNK,roadPoint,groundPoint,smooth} from './route.js'

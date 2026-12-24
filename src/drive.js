@@ -1,4 +1,5 @@
 import {tuned} from './vehicles/tuning.ts'
+import {hornOf} from './vehicles/roster.ts'
 import {climate} from './climate.js'
 import {stepCoat} from './patina.js'
 import {RailHistory} from './rails.js'
@@ -67,6 +68,7 @@ export class Drive {
     this.rpm=clamp(this.setRatio(true),955,this.maxRPM)
   }
   reset(distance=0,mode=this.mode){
+    this.hornReady=this.hornUntil=0
     if(mode!=='pair')this.pair=null
     const d=mode==='race'?0:clamp(distance,0,LENGTH)
     this.hitHistory.clear()
@@ -119,6 +121,14 @@ export class Drive {
     this.cruiseLane=l
     this.updateTraffic(0)
     this.event('recover',{penalty})
+  }
+  // Slower drivers ahead hear it for two seconds: they give way if they can.
+  horn(){
+    if(this.wrecked||this.finished||this.time<this.hornReady)return false
+    this.hornReady=this.time+.45
+    this.hornUntil=this.time+2
+    this.event('horn',hornOf(this.carId))
+    return true
   }
   toggleCruise(){
     if(this.racing||this.competing||this.finished||this.wrecked)return false

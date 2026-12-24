@@ -1,9 +1,9 @@
 import * as T from 'three'
 import {alpineSurface} from './alpine.js'
 import {common} from './light.js'
-import {cragVertex} from './falesia.js'
+import {cragVertex} from './rakaposhi.js'
 import {soilGLSL} from './soil-view.js'
-import {grainGLSL} from './bosco.js'
+import {grainGLSL} from './woodland.js'
 
 const vertex=/*glsl*/`
 attribute vec4 info;

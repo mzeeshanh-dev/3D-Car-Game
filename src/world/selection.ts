@@ -1,6 +1,6 @@
 import {worldById} from './registry.ts'
 // The world picked in the menu survives the page load that applies it.
-const key='meridian-session'
+const key='shahrah-session'
 export interface Session{world:string;mode?:string;autostart?:boolean;at?:number}
 export function readSession():Session{
   let saved:any={}

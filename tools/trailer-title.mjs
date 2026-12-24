@@ -20,7 +20,7 @@ try{
     await image.decode()
     c.scale(s,s)
     c.drawImage(image,47.25,18,625.5,72)
-    const cap='PASSO SERA',tracking=98,dy=22
+    const cap='KARAKORAM HIGHWAY',tracking=98,dy=22
     const width=measureLegend(cap,tracking)*dy/100
     c.save()
     c.translate(360-width*.5,135)

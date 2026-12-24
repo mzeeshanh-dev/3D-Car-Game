@@ -1,4 +1,4 @@
-"""Author the distant foliage material from the original Passo branch kit.
+"""Author the distant foliage material from the original Karakoram branch kit.
 
 Each compass direction has a 512-texel swatch. Branch axes guide lengths,
 colour, and the density of individual leaflet impressions taken from the same

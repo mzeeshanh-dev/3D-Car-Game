@@ -8,12 +8,12 @@ import {crownMesh,spraySize} from '../src/nature-lod.js'
 import {loadSprigs} from '../src/sprigs.js'
 
 const bin=name=>readFileSync(new URL('../public/models/'+name+'.bin',import.meta.url))
-const source=bin('pass'),rami=bin('rami'),oldFetch=globalThis.fetch
+const source=bin('pass'),boughs=bin('boughs'),oldFetch=globalThis.fetch
 let host,sprigs
 try{
   globalThis.fetch=async path=>{
-    assert(path==='./models/pass.bin'||path==='./models/rami.bin')
-    return new Response(path.endsWith('rami.bin')?rami:source)
+    assert(path==='./models/pass.bin'||path==='./models/boughs.bin')
+    return new Response(path.endsWith('boughs.bin')?boughs:source)
   }
   host=await habitatData()
   sprigs=await loadSprigs({},host)
@@ -204,10 +204,10 @@ let pos=4,needles=0
 const lengths=[]
 for(const [id,draw] of sprigs.draw.entries()){
   const {position,normal,vein}=draw.geometry.attributes
-  const n=rami.readUInt16LE(pos),triangles=rami.readUInt16LE(pos+2)
+  const n=boughs.readUInt16LE(pos),triangles=boughs.readUInt16LE(pos+2)
   pos+=4
   assert.equal(n,position.count)
-  const old=i=>new V(...[0,2,4].map(t=>rami.readInt16LE(pos+i*16+t)/16000))
+  const old=i=>new V(...[0,2,4].map(t=>boughs.readInt16LE(pos+i*16+t)/16000))
   for(let i=0;i<n;i++){
     assert(Math.abs(point(normal,i).length()-1)<.01)
     assert(id?vein.getY(i)<=0:vein.getY(i)>=0)
@@ -223,10 +223,10 @@ for(const [id,draw] of sprigs.draw.entries()){
   }
   pos+=n*16+triangles*6
 }
-assert.equal(pos,rami.length)
+assert.equal(pos,boughs.length)
 assert.equal(lengths.length,21)
 assert.equal(needles,120)
 assert(median(lengths)<.15)
-console.log('Passo',audit)
+console.log('Karakoram',audit)
 console.log('Forks',{count:forkAngles.length,medianAngle:median(forkAngles),maxDrift,rockTriangles:rocks})
-console.log('Rami',{buds,leaves:lengths.length,medianBladeMetres:median(lengths),needles})
+console.log('Boughs',{buds,leaves:lengths.length,medianBladeMetres:median(lengths),needles})

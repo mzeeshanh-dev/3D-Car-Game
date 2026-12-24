@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {Vector3,PerspectiveCamera,Frustum,Matrix4} from 'three'
-import {falesiaData} from '../src/falesia.js'
-import {pietraData} from '../src/pietra.js'
+import {rakaposhiData} from '../src/rakaposhi.js'
+import {passuData} from '../src/passu.js'
 import {Nature,habitatData} from '../src/nature.js'
 import {Landscape} from '../src/landscape.js'
 import {StoneView} from '../src/stone-view.js'
@@ -56,7 +56,7 @@ test('Every visible relief box keeps its exact host throughout turns and lens ch
   let habitat,relief,patches
   try{
     globalThis.fetch=async p=>new Response(await readFile(new URL('../public/'+p,import.meta.url)))
-    ;[habitat,relief,patches]=await Promise.all([habitatData(),falesiaData(),pietraData()])
+    ;[habitat,relief,patches]=await Promise.all([habitatData(),rakaposhiData(),passuData()])
   }finally{globalThis.fetch=current}
   const land=new Landscape()
   const engine=new Nature([...habitat],{playerPos:player},land,relief,patches)
@@ -76,9 +76,9 @@ test('Every visible relief box keeps its exact host throughout turns and lens ch
       engine.selectPass(0)
       for(let type=0;type<6;type++){
         const guide=engine.sets[5+type],data=guide.instanceMatrix.array
-        const part=engine.falesia.layers[type]
+        const part=engine.rakaposhi.layers[type]
         const radius=(type<4?19.2:11.2)*engine.density
-        old+=reference.falesia.layers[type].count*part.geometry.index.count/3
+        old+=reference.rakaposhi.layers[type].count*part.geometry.index.count/3
         high+=part.count*part.geometry.index.count/3
         let rows=0
         for(let i=0;i<guide.total;i++){
@@ -97,7 +97,7 @@ test('Every visible relief box keeps its exact host throughout turns and lens ch
         assert.equal(rows,part.count)
         transfers+=guide.instanceMatrix.version
       }
-      for(const m of engine.pietra.layers)assert(m.count<m.instanceMatrix.count)
+      for(const m of engine.passu.layers)assert(m.count<m.instanceMatrix.count)
       frames++
     }
   }

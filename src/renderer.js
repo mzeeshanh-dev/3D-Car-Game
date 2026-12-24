@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {boscoData} from './bosco.js'
+import {woodlandData} from './woodland.js'
 import {handheld,SurfaceImages} from './surface-images.js'
 import {prepareCoachView,beginCoachView} from './coach-lod.js'
 import {collectLamps} from './lamp-field.js'
@@ -10,12 +10,12 @@ import {BarrierMeshes} from './rail-repair.js'
 import {LightRig,makeSky,common,surfaceFiles,fetchMaps,snapShadow} from './light.js'
 import {loadCockpit} from './cockpit.js'
 import {habitatData,Nature} from './nature.js'
-import {loadCrinale} from './crinale.js'
+import {loadBatura} from './batura.js'
 import {loadLampGlass} from './lamp-glass.js'
-import {ondaData} from './onda.js'
-import {Riva} from './riva.js'
-import {readRiva} from './riva-records.js'
-import {profiles,renderPixelCap,screenScale,effectPlan,reflectionSchedule} from './fidelity.js'
+import {rippleData} from './ripple.js'
+import {Satpara} from './satpara.js'
+import {readSatpara} from './satpara-records.js'
+import {phone,profiles,renderPixelCap,screenScale,effectPlan,reflectionSchedule} from './fidelity.js'
 import {reflectionBand} from './reflection-band.js'
 import {signage} from './signage.js'
 import {surfaceMaterials} from './surface.js'
@@ -33,25 +33,27 @@ import {Optics} from './optics.js'
 import {outputExtent} from './reconstruct.js'
 import {loadTunnels} from './tunnels.js'
 import {Rival} from './rival.js'
-import {loadForte} from './forte.js'
-import {loadPorto} from './porto.js'
+import {loadShigar} from './shigar.js'
+import {loadBorith} from './borith.js'
 import {modelKey} from './vehicles/roster.ts'
+import {readBike} from './vehicles/bike.ts'
 import {fleetKey,fetchFleet} from './fleet.js'
-import {loadCascata} from './cascata.js'
-import {loadObservatory} from './osservatorio.js'
-import {loadTiming} from './cronometro.js'
+import {loadNaltar} from './naltar.js'
+import {loadObservatory} from './deosai.js'
+import {loadTiming} from './timegate.js'
+import {linkVehicle} from './warmup.js'
 import {loadSprigs} from './sprigs.js'
 import {loadIvy} from './ivy.js'
-import {falesiaData} from './falesia.js'
-import {pietraData} from './pietra.js'
-import {argineData} from './argine.js'
+import {rakaposhiData} from './rakaposhi.js'
+import {passuData} from './passu.js'
+import {leveeData} from './levee.js'
 import {SoilView} from './soil-view.js'
-import {loadSottobosco} from './sottobosco.js'
+import {loadJhaari} from './jhaari.js'
 import {loadWings} from './wings.js'
 import {setCoat} from './patina.js'
 import {Glance} from './glance.js'
-import {loadStella} from './stella.js'
-import {loadFunivia} from './funivia.js'
+import {loadShangrila} from './shangrila.js'
+import {loadMalamjabba} from './malamjabba.js'
 import {loadBridges} from './bridges.js'
 import {loadBasin} from './basin.js'
 import {world,original} from './world/active.ts'
@@ -140,10 +142,10 @@ export class Renderer {
     const [maps,data,habitat,lite,loam,windTable]=await Promise.all([
       fetchMaps([...surfaceFiles,'botany.webp'],notify,images),
       vehicleData(0).then(v=>{notify();return v}),habitatData(),
-      fetchFleet(vehicleData),boscoData().then(t=>{notify();return t}),ondaData().then(t=>{notify();return t})
+      fetchFleet(vehicleData),woodlandData().then(t=>{notify();return t}),rippleData().then(t=>{notify();return t})
     ])
-    maps.bosco={value:loam}
-    maps.onda={value:windTable}
+    maps.woodland={value:loam}
+    maps.ripple={value:windTable}
     this.trafficData=lite
     this.rival=new Rival(this.scene,lite)
     this.trafficPool=new Map()
@@ -168,18 +170,18 @@ export class Renderer {
     const here=(name,load)=>original?load():absent(name)
     const leafy=original||world.ground==='wood'||world.ground==='plain'||world.ground==='coast'
     const landmarks=loadLandmarks(this.u)
-    const [villages,bridges,basin,cockpit,tunnels,funivia,stella,forte,wings,porto,ivy,sprigs,cascade,observatory,timing,understory,relief,strata,bankBeds,crinale,lampGlass,coast]=await Promise.all([
+    const [villages,bridges,basin,cockpit,tunnels,malamjabba,shangrila,shigar,wings,borith,ivy,sprigs,cascade,observatory,timing,understory,relief,strata,bankBeds,batura,lampGlass,coast]=await Promise.all([
       here('villages',()=>loadVillages(this.u,this.r,images)),here('bridges',()=>loadBridges(this.u,images)),original?loadBasin(this.u):openWater(this.u),loadCockpit(this.u),
-      here('tunnels',()=>loadTunnels(this.u,images)),here('cable car',()=>loadFunivia(this.u)),here('lighthouse',()=>loadStella(this.u,images)),here('fortress',()=>loadForte(this.u,images)),here('gulls',()=>loadWings(this.u)),here('harbour',()=>loadPorto(this.u)),leafy?loadIvy(this.u):absent('ivy'),leafy?loadSprigs(this.u,habitat):absent('sprigs'),here('falls',()=>loadCascata(this.u)),here('observatory',()=>loadObservatory(this.u)),loadTiming(this.u),here('understorey',()=>loadSottobosco(this.u)),original?falesiaData():null,original?pietraData():null,original?argineData():null,loadCrinale(this.u),loadLampGlass(this.u),original?readRiva():null
+      here('tunnels',()=>loadTunnels(this.u,images)),here('cable car',()=>loadMalamjabba(this.u)),here('lighthouse',()=>loadShangrila(this.u,images)),here('fortress',()=>loadShigar(this.u,images)),here('gulls',()=>loadWings(this.u)),here('harbour',()=>loadBorith(this.u)),leafy?loadIvy(this.u):absent('ivy'),leafy?loadSprigs(this.u,habitat):absent('sprigs'),here('falls',()=>loadNaltar(this.u)),here('observatory',()=>loadObservatory(this.u)),loadTiming(this.u),here('understorey',()=>loadJhaari(this.u)),original?rakaposhiData():null,original?passuData():null,original?leveeData():null,loadBatura(this.u),loadLampGlass(this.u),original?readSatpara():null
     ].map(pending=>Promise.resolve(pending).then(result=>{notify();return result})))
     this.landmarks=await landmarks
     this.scene.add(this.landmarks.root)
-    this.crinale=crinale
+    this.batura=batura
     this.lampGlass=lampGlass
-    this.scene.add(crinale.root,lampGlass.root)
-    this.forte=forte
+    this.scene.add(batura.root,lampGlass.root)
+    this.shigar=shigar
     this.wings=wings
-    this.porto=porto
+    this.borith=borith
     this.understory=understory
     this.ivy=ivy
     this.sprigs=sprigs
@@ -187,24 +189,24 @@ export class Renderer {
     this.observatory=observatory
     this.timing=timing
     this.scene.add(observatory.root,timing.root)
-    basin.root.add(forte.root,wings.root,porto.root)
-    this.stella=stella
-    this.funivia=funivia
+    basin.root.add(shigar.root,wings.root,borith.root)
+    this.shangrila=shangrila
+    this.malamjabba=malamjabba
     this.villages=villages
     this.bridges=bridges
     this.tunnels=tunnels
     this.basin=basin
     basin.crossings=bridges.root
     this.cockpit=cockpit
-    this.scene.add(villages.root,bridges.root,basin.root,cockpit.root,tunnels.root,funivia.root,stella.root)
+    this.scene.add(villages.root,bridges.root,basin.root,cockpit.root,tunnels.root,malamjabba.root,shangrila.root)
     this.materials=surfaceMaterials(this.u)
     this.nature=new Nature(habitat,this.u,this.landscape,relief,strata,bankBeds)
     this.nature.view=this.view
     this.nature.density=this.view.density
     this.u.sight.value=this.view.sight
     this.landscape.configure(this.view)
-    this.riva=original?new Riva(habitat,this.u,coast):absent('shoreline')
-    this.scene.add(this.riva.root,this.nature.root,ivy.root,sprigs.root,cascade.root,understory.root)
+    this.satpara=original?new Satpara(habitat,this.u,coast):absent('shoreline')
+    this.scene.add(this.satpara.root,this.nature.root,ivy.root,sprigs.root,cascade.root,understory.root)
     this.shadowCamera=new T.OrthographicCamera(-55,55,33,-33,1,238)
     this.sunCache=new SunCache()
     this.shadowDepth=new T.MeshDepthMaterial({side:T.DoubleSide})
@@ -235,16 +237,7 @@ export class Renderer {
       .finally(()=>this.models.delete(id)))
     return this.models.get(id)
   }
-  async changeCar(id,tint=lineup[id].tint){
-    if(!this.data[id])await this.model(id)
-    prepareCoachView(this.data[id])
-    this.crashes?.reset()
-    this.cockpit?.repair?.()
-    if(this.car){
-      this.crashes?.prepareBodies?.([this.data[id]])
-      this.car.removeFromParent()
-      this.reflector.removeFromParent()
-    }
+  pairFor(id,tint){
     // Keep at most one pair per model. Disposing the last owner of the
     // full paint program used to make the driver relink the whole glass
     // and wheel shader during the first frame of every garage change.
@@ -261,6 +254,7 @@ export class Renderer {
         side:T.DoubleSide,colorWrite:false,uniforms:car.params,
         polygonOffset:true,polygonOffsetFactor:.23,polygonOffsetUnits:8,
         vertexShader:car.material.vertexShader,
+        defines:car.material.defines,
         fragmentShader:'void main(){gl_FragColor=vec4(0.);}'
       }))
       z.layers.set(9);z.visible=false;z.renderOrder=-35
@@ -273,6 +267,26 @@ export class Renderer {
       reflector.renderOrder=-38
       pair={car,reflector}
       this.garage.set(id,pair)
+    }
+    return pair
+  }
+  // Build a vehicle's programs, crash version included, while the current
+  // one stays on screen. The first bike otherwise blocks a frame for seconds.
+  async prepareCar(id,tint=lineup[id].tint){
+    if(!this.data[id])await this.model(id)
+    prepareCoachView(this.data[id])
+    const pair=this.pairFor(id,tint)
+    if(this.car)await (pair.linked??=linkVehicle(this,pair))
+    return pair
+  }
+  async changeCar(id,tint=lineup[id].tint){
+    const pair=await this.prepareCar(id,tint)
+    this.crashes?.reset()
+    this.cockpit?.repair?.()
+    if(this.car){
+      this.crashes?.prepareBodies?.([this.data[id]])
+      this.car.removeFromParent()
+      this.reflector.removeFromParent()
     }
     this.car=pair.car
     this.reflector=pair.reflector
@@ -313,7 +327,7 @@ export class Renderer {
     this.camera.aspect=ratio
     this.camera.updateProjectionMatrix()
     const reconstruct=this.reconstruct!==false&&this.adaptive&&this.view!==profiles[1]&&!exportPixels
-    const [outW,outH]=outputExtent(w,h,this.width,this.height,devicePixelRatio,reconstruct)
+    const [outW,outH]=outputExtent(w,h,this.width,this.height,devicePixelRatio,reconstruct,this.view===phone?760000:undefined)
     if(this.canvas.width!==outW||this.canvas.height!==outH)this.r.setSize(outW,outH,false)
     this.mainTarget.setSize(w,h)
     const {detail:density}=effectPlan(this.view,this.scale,this.adaptive,exportPixels)
@@ -374,6 +388,7 @@ export class Renderer {
     this.car.position.copy(roadPoint(d,l,crown(l)+.009+(s.lift||0)))
     this.car.rotation.set(Math.atan(grade(d))+(s.groundPitch||0),-a,Math.atan(bank(d))+(s.groundRoll||0),'YXZ')
     const brake=s.brakeLight??s.brake??0,light=Math.max(this.u.under.value,s.lamps||0,this.u.dusk.value*.62,this.u.rainCloud.value*.895)
+    readBike(this.car,s)
     this.car.pose(s.rearWheel??s.wheel??0,s.steer||0,s.pitch||0,s.roll||0,s.heave||0,brake,light,s.reverseLight,s.frontWheel,s.ride,shutter?s:null)
     setCoat(this.car.params,s)
     this.car.updateAero?.(s)
@@ -383,10 +398,11 @@ export class Renderer {
     buddy.quaternion.copy(this.car.quaternion)
     buddy.params.paintRGB.value.copy(this.car.params.paintRGB.value)
     buddy.params.coachFinish.value.copy(this.car.params.coachFinish.value)
+    readBike(buddy,s)
     buddy.pose(s.rearWheel??s.wheel??0,s.steer||0,s.pitch||0,s.roll||0,s.heave||0,brake,light,s.reverseLight,s.frontWheel,s.ride,shutter?s:null)
     buddy.updateMatrixWorld()
     const u=this.u
-    u.playerPos.value.copy(this.car.position);u.playerDir.value.set(Math.sin(a),0,-Math.cos(a))
+    u.playerPos.value.copy(this.car.position);u.playerDir.value.set(Math.sin(a),this.car.data?.bike?.001:0,-Math.cos(a))
     u.brakePower.value=brake;u.lampsOn.value=light
     u.forest.value=blend(d,forests,76)
   }
@@ -453,7 +469,7 @@ export class Renderer {
       if(count<lights.length){
         this.localCars[count]=car
         lights[count].set(car.position.x,car.position.y,car.position.z,car.params.brake.value)
-        axes[count].set(Math.sin(a),0,-Math.cos(a))
+        axes[count].set(Math.sin(a),car.data.bike?.001:0,-Math.cos(a))
         count++
       }
     }
@@ -463,15 +479,18 @@ export class Renderer {
   positionCamera(s,orbit){
     const {d,l,vel}=s
     const cam=this.camera,aspect=cam.aspect
-    const v=defaultViews[this.camIndex]??defaultViews[0]
+    const bike=this.car.data?.bike,rider=bike&&this.camIndex>1&&this.camIndex<5
+    const v=!bike?defaultViews[this.camIndex]??defaultViews[0]:
+      this.camIndex===2||this.camIndex===4?{z:bike.eye[1]+(this.camIndex===4?.03:-.10),y:bike.eye[0]+(this.camIndex===4?.05:-.02),tilt:.15,fov:70}:
+      this.camIndex===3?defaultViews[3]:{...(defaultViews[this.camIndex]??defaultViews[0]),z:this.camIndex===1?6.4:4.15,y:this.camIndex===1?3.0:1.95}
     const lens=this.fovScale??1,sway=this.sway??1
     const glance=this.look.enabled&&!orbit
     const cutaway=!orbit&&!glance&&impactView(s)
     this.incident=!!cutaway
     if(cutaway)orbit=cutaway
-    const seated=orbit?.seat?orbit:null
-    const driving=!!seated||this.camIndex===4&&!orbit&&!this.look.rear
-    cam.near=driving?.077:.222
+    const seated=orbit?.seat&&!bike?orbit:null
+    const driving=!bike&&(!!seated||this.camIndex===4&&!orbit&&!this.look.rear)
+    cam.near=driving||rider?.077:.222
     const g=grade(d)
     const a=heading(d)
     const speed=smooth(2,70,Math.abs(vel))
@@ -495,11 +514,18 @@ export class Renderer {
       cam.position.z+=Math.cos(rot)*z
       cam.position.y+=y-g*z+(s.shake||0)*sway
       cam.fov=(v.fov+(relAspect-1)*(look?8:14)+speed*6*sway)*lens
-      cam.rotation.set(Math.atan(g)-v.tilt+(s.pitch||0)*.32,-da,(s.camRoll||0)+bank(d)*.48,'YXZ')
+      const tip=bike?(s.wrecked?0:s.lean||0):0
+      if(rider){
+        // The head moves into the bend with the bike and keeps nearer to level.
+        cam.position.x+=Math.cos(a)*Math.sin(tip)*v.y*.86;cam.position.z+=Math.sin(a)*Math.sin(tip)*v.y*.86
+        cam.position.y-=(1-Math.cos(tip))*v.y*.8-(s.wheelie||0)*.6
+      }
+      cam.rotation.set(Math.atan(g)-v.tilt+(s.pitch||0)*.32+(rider?(s.wheelie||0)*.5:0),-da,(s.camRoll||0)+bank(d)*.48-tip*(rider?.36:.10),'YXZ')
     }
     cam.updateProjectionMatrix();cam.updateMatrixWorld()
     this.u.eyePos.value.copy(cam.position)
-    this.car.visible=!driving&&(!!orbit||glance||this.camIndex<3)
+    this.car.visible=!driving&&(!!orbit||glance||this.camIndex<3||!!bike&&this.camIndex!==3)
+    this.car.hideRider?.(!!rider&&!orbit&&!glance)
     this.cockpit.root.visible=driving
     if(driving)this.cockpit.update(s,cam,this.car,seated,glance?this.look.angle:0)
   }
@@ -599,16 +625,16 @@ export class Renderer {
     this.rig.flash=this.storm.update(time,this.rig.weather,this.rig.local)
     this.rig.update(d,time)
     this.u.timedRun.value=Number(!!(s.racing||s.competing))
-    this.forte.update(d,time)
+    this.shigar.update(d,time)
     this.cascade.update(d,this.nature.density)
     this.observatory.update(d,time)
     this.timing.update(s)
-    this.porto.update(d,time)
+    this.borith.update(d,time)
     this.wings.update(d,time)
     this.villages.update(d)
     this.landmarks.update(d,time,weatherPresets[this.rig.weather]?.wind)
-    this.funivia.update(d,time)
-    this.stella.update(d,time)
+    this.malamjabba.update(d,time)
+    this.shangrila.update(d,time)
     const shutter=this.motion&&!still&&!orbit
     this.updateCar(s,shutter)
     this.cockpit.depthEnabled=this.cabinDepth!==false&&this.adaptive&&!still&&!orbit
@@ -625,7 +651,7 @@ export class Renderer {
     collectLamps(this.u.lampOutput.value,this.car,this.localCars,this.reflector)
     this.scene.updateMatrixWorld()
     const around=!!orbit||this.look.enabled||this.incident
-    this.crinale.update(d,this.view,around)
+    this.batura.update(d,this.view,around)
     this.bridges.update(d,this.view,around)
     this.tunnels.update(d,this.view,around)
     this.nature.populate(d,this.force,around,this.cockpit.root.visible,this.camera)
@@ -633,7 +659,7 @@ export class Renderer {
     this.ivy.update(this.nature,d,around)
     this.sprigs.update(this.nature,around,this.force)
     this.understory.update(this.nature,around,this.force,this.camera)
-    this.riva.update(this.nature,around,this.force,this.camera)
+    this.satpara.update(this.nature,around,this.force,this.camera)
     const request=this.sunCache.begin(d,this.lightMark,this.scale,this.u.clock.value,this.force,still||!!orbit)
     this.sunCache.advance(this.u,d,this.u.clock.value,!!request)
     if(request)this.shadow(request)

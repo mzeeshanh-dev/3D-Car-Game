@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises'
 import {Vector3} from 'three'
 import {vehicleData,lineup} from '../src/motor.js'
 import {setup} from '../src/chassis.js'
-import {added,modelKey,driveOf,donorOf} from '../src/vehicles/roster.ts'
+import {added,modelKey,driveOf,donorOf,bikeOf} from '../src/vehicles/roster.ts'
 import {contactFrame,DentSolver} from '../src/damage-core.js'
 import {Drive} from '../src/drive.js'
 
@@ -21,7 +21,8 @@ test('Every added car has its own body, a lighter LOD and a donor cockpit',()=>{
     const tris=m=>(m.body.index.count+4*m.wheel.index.count)/3
     assert.equal(full.variant,slot+3);assert.equal(full.id,v.donor);assert.equal(donorOf(slot+3),v.donor)
     assert.equal(full.label,v.info.name);assert.equal(lineup[slot].name,v.info.name)
-    assert.ok(tris(lite)>9000&&tris(lite)<=16000&&tris(full)>tris(lite)*1.5,v.id+' '+tris(full)+' '+tris(lite))
+    const [low,high]=v.bike?[4500,10000]:[9000,16000]
+    assert.ok(tris(lite)>low&&tris(lite)<=high&&tris(full)>tris(lite)*1.5,v.id+' '+tris(full)+' '+tris(lite))
     seen.add(full.body.attributes.position.count)
   }
   assert.equal(seen.size,added.length)
@@ -33,7 +34,7 @@ test('Model geometry agrees with the physics envelope',()=>{
     near(m.radius,cfg.radius,1e-4);near(m.rear-m.front,cfg.wb,.01,v.id)
     m.body.computeBoundingBox();const b=m.body.boundingBox
     near(-b.min.z,cfg.nose,.16,v.id+' nose');near(b.max.z,cfg.tail,.22,v.id+' tail')
-    assert.ok(b.max.x<v.info.edge+.17&&b.min.y>.1)
+    assert.ok(b.max.x<v.info.edge+.17&&b.min.y>.1,v.id+' '+b.max.x+' '+b.min.y)
     let tread=0;const p=m.wheel.attributes.position
     for(let i=0;i<p.count;i++)tread=Math.max(tread,Math.hypot(p.getY(i),p.getZ(i)))
     near(tread,m.radius,1e-3)
@@ -53,10 +54,11 @@ test('Triangles are indexed, non-degenerate and lamps sit at the right ends',()=
     const {position:p,finish:f}=m.body.attributes,seen=new Set()
     for(let i=0;i<p.count;i++){
       const t=f.getX(i),z=p.getZ(i),x=p.getX(i),side=x>0?'R':'L'
-      if(t===8||t===9){assert.ok(z>1.4,v.id+' rear lamp at '+z);seen.add((t===8?'brake':'tail')+side)}
+      if(t===8||t===9){assert.ok(z>(v.bike?.8:1.4),v.id+' rear lamp at '+z);seen.add((t===8?'brake':'tail')+side)}
       if(t===10&&Math.abs(x)>.3)seen.add((z<-.7?'head':z>.7?'reverse':'roof')+side)
-      if(t===12)assert.ok(z>1.8)
+      if(t===12&&!v.bike)assert.ok(z>1.8)
     }
+    if(v.bike){assert.ok(['brakeL','brakeR'].every(k=>seen.has(k))&&f.array.includes(10),v.id);continue}
     for(const lamp of ['brake','tail','head','reverse'])for(const s of 'LR')assert.ok(seen.has(lamp+s),v.id+' lacks '+lamp+s)
   }
 })
@@ -76,11 +78,13 @@ function run(slot,seconds,input,prep){
 }
 test('Classes accelerate in the expected order',()=>{
   const time=Object.fromEntries(added.map((v,i)=>[v.id,run(i+3,10,{throttle:1}).to100]))
-  assert.ok(Object.values(time).every(t=>t>2.5&&t<9.5),JSON.stringify(time))
-  assert.ok(time.tarn<time.aldera&&time.kestrel<time.aldera&&time.kestrel<time.ridgeback,JSON.stringify(time))
+  assert.equal(time.sitara,null,'a 72 cc commuter never sees 100 km/h');delete time.sitara
+  assert.ok(Object.values(time).every(t=>t>1.8&&t<9.5),JSON.stringify(time))
+  assert.ok(time.zarb<time.bijli&&time.bijli<time.markhor&&time.khyber<time.pahari&&time.kohistan<time.ravi,JSON.stringify(time))
+  assert.ok(time.markhor<time.ravi&&time.toofan<time.ravi&&time.toofan<time.pahari,JSON.stringify(time))
 })
 test('Driven axle follows the configuration',()=>{
-  assert.deepEqual(added.map((_,i)=>driveOf(i+3)),['RWD','AWD','FWD','AWD'])
+  assert.deepEqual(added.map((_,i)=>driveOf(i+3)),['RWD','AWD','FWD','AWD','AWD','AWD','Chain','Chain','Chain'])
   const pull=slot=>{const {s}=run(slot,.8,{throttle:1});const w=s.ride.wheels;return [w[0].fx+w[1].fx,w[2].fx+w[3].fx]}
   const [mf,mr]=pull(3),[sf,sr]=pull(5),[rf,rr]=pull(6)
   assert.ok(mr>1&&Math.abs(mf)<.4,'muscle '+mf+' '+mr)
@@ -128,4 +132,34 @@ test('Bent suspension costs cornering grip',()=>{
   const corner=bent=>{const s=new Drive();s.trafficEnabled=false;s.select(3);s.reset(0);s.wetness=0;while(s.kmh<90)s.tick({throttle:1,turn:s.pace(1/120).turn});s.suspension=bent;let g=0;for(let i=0;i<90;i++){s.tick({throttle:.3,turn:1});g=Math.max(g,Math.abs(s.ay))}return g}
   const ok=corner(0),bad=corner(1)
   assert.ok(ok>0&&bad<ok*.95,ok+' '+bad)
+})
+const bikes=added.map((v,i)=>i+3).filter(bikeOf)
+const cruise=(slot,kmh,wet=0)=>{const s=new Drive();s.trafficEnabled=false;s.select(slot);s.reset(0);s.wetness=wet;for(let i=0;i<120*40&&s.kmh<kmh;i++)s.tick({throttle:1,turn:s.pace(1/120).turn});return s}
+test('A motorbike leans into the turn before it turns, and comes back upright',()=>{
+  for(const slot of bikes){
+    const s=cruise(slot,slot===11?60:90),trace=[]
+    for(let i=0;i<120;i++)s.tick({throttle:.35,turn:s.pace(1/120).turn})
+    const x=s.l
+    for(let i=0;i<72;i++){s.tick({throttle:.4,turn:1,digital:true});trace.push([s.lean,s.rot])}
+    assert.ok(trace[8][0]>0&&trace[71][0]>.25&&trace[71][0]<=1.0,slot+' leans '+trace[71][0])
+    assert.ok(s.l>x+.3,slot+' moves right '+(s.l-x))
+    assert.ok(trace.slice(1).every((t,i)=>Math.abs(t[0]-trace[i][0])<.045),slot+' lean has no step')
+    for(let i=0;i<540;i++)s.tick({throttle:.2,turn:s.pace(1/120).turn,digital:false})
+    assert.ok(Math.abs(s.l-1.89)<.9&&Math.abs(s.lean)<.8&&!s.wrecked,slot+' settles '+s.l+' '+s.lean)
+  }
+  const car=cruise(0,90);car.tick({turn:1});assert.equal(car.lean,0)
+})
+test('Hard drive lifts the front wheel of a powerful bike, the brakes load it again',()=>{
+  const lift=free=>{const s=new Drive();s.trafficEnabled=false;s.select(9);s.reset(0);s.wetness=0;s.tcOn=!free;let p=0;for(let i=0;i<360;i++){s.tick({throttle:1,turn:s.pace(1/120).turn});p=Math.max(p,s.wheelie)}return p}
+  assert.ok(lift(true)>.2&&lift(false)<.12&&lift(false)>.02,lift(true)+' '+lift(false))
+  const s=cruise(9,130);let low=0;for(let i=0;i<100;i++){s.tick({brake:1});low=Math.min(low,s.wheelie)}
+  assert.ok(low<-.01&&low>-.13,'stoppie '+low)
+})
+test('Every bike follows the road under cruise control and stops from speed',()=>{
+  for(const slot of bikes){
+    const s=new Drive();s.trafficEnabled=false;s.select(slot);s.reset(0);s.wetness=.5;s.started=true;s.autopilot=true
+    let wide=0;for(let i=0;i<120*60;i++){s.tick({});wide=Math.max(wide,Math.abs(s.l-1.8))}
+    assert.ok(s.d>500&&!s.wrecked&&wide<1.6,slot+' '+s.d.toFixed(0)+' m, off line '+wide.toFixed(2))
+    s.autopilot=false;for(let i=0;i<120*12&&s.vel>.05;i++)s.tick({brake:1});assert.ok(s.vel<.1&&Math.abs(s.lean)<.1)
+  }
 })

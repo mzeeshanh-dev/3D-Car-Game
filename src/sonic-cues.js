@@ -216,7 +216,7 @@ export class AcousticCues{
   }
   shift(delta,p){
     const up=delta>0,id=p[29]
-    const len=up?[.151,.092,.243,.208,.118][id]:.126
+    const len=up?[.151,.092,.243,.208,.118,.075,.06,.22,.12][id]??.15:.126
     const load=.36+.26*p[1]+.316*p[2]+.155*p[3]
     const pitch=(id===2?.883:id===1?1.124:1)*(.957+.087*this.rng())
     const inside=p[14],behind=p[19]*(1-.312*p[34])
@@ -229,6 +229,17 @@ export class AcousticCues{
     this.contact('engage',(.144+.151*load)*(up?1:.73)*pull,len*.617,-.083,pitch)
     if(id===2)this.contact('lever',.058*behind+.098*inside,len*.48,.18,pitch*.728)
     if(up&&p[1]>.22)this.contact('thud',.138*load*pull,len*.742,0,pitch*1.173)
+  }
+  // Reeds with a few harmonics each. The melody is our own, in the manner
+  // of the pressure horns on Pakistani buses and trucks.
+  horn(kind){
+    const reed=(hz,len,at,amp)=>{
+      for(const [k,g] of [[1,1],[2,.55],[3,.34],[5,.12]])this.play(hz*k,hz*k*.997,len,amp*g,at,0,0,.012)
+    }
+    if(kind==='beep'){reed(640,.26,0,.10);return}
+    if(kind==='twin'){reed(415,.52,0,.085);reed(523,.52,0,.075);return}
+    const notes=[0,4,7,12,7,9,7,4,5,4,0]
+    notes.forEach((n,i)=>reed(392*2**(n/12),i===notes.length-1?.42:.15,i*.125,.085))
   }
   blowout({wheel,side,speed,charge,wet,critical},state){
     // A very short casing crack, cavity pressure release, then a rubber
@@ -402,6 +413,7 @@ export class AcousticCues{
       case 'landing':
         this.play(94,44,.24,Math.min(.3,.05*data.speed),0,0,.7,.012)
         break
+      case 'horn':this.horn(data);break
       case 'start':
         this.contact('engage',.131,.003,-.092,.94)
         break

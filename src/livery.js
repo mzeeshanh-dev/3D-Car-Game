@@ -1,19 +1,19 @@
 // Small, per-car paint orders. All measurements in the graphics below are
 // in metres in the car's undeformed Blender coordinates. No decal textures.
-export const liveries=['Plain','Twin stripe','Targa','Tricolore']
+export const liveries=['Plain','Twin stripe','Rally','Green and white','Truck art']
 export const finishes=['Gloss','Satin','Pearl']
 export const rims=['Factory','Silver','Bronze','Graphite']
 export const designOptions=[liveries,finishes,rims]
 export const raceNumbers=['24','68','82']
 // Indexed by the starting slot, never by the live running order. The
-// two Falcos and the two Corsas each have different stripe layouts.
+// two Shaheens and the two Baaz each have different stripe layouts.
 const gridDesigns=[
   [0,0,0], // Ordinary road traffic
-  [2,0,2], // Serra, vermilion and gold
-  [1,2,1], // Riva, pearl with twin graphite stripes
-  [3,0,2], // Bellini, green and tricolore
-  [1,0,3], // Gallo, yellow and graphite
-  [3,2,3], // Costa, blue pearl and tricolore
+  [2,0,2], // Baig, red and gold
+  [1,2,1], // Satpara, pearl with twin graphite stripes
+  [3,0,2], // Hunzai, green and white
+  [1,0,3], // Afridi, yellow and graphite
+  [3,2,3], // Yousafzai, blue pearl, green and white
 ]
 export function gridDesign(grid){
   return Number.isInteger(grid)&&gridDesigns[grid]||gridDesigns[0]
@@ -112,7 +112,7 @@ vec3 racingPaint(vec3 c,vec3 p){
       if(x>.742&&abs(z+.148)<.263)c=roundel(c,vec2(-sign(p.x)*(z+.148),y-.563),aa);
       if(z<-.98&&p.x<-.13&&y>.491)c=roundel(c,vec2(-p.x-.378,z+1.529)*1.107,aa);
     #endif
-  }else{
+  }else if(livery<3.5){
     // One uninterrupted forty-five millimetre stripe per colour.
     float s=p.x;
     float w=.045;
@@ -122,9 +122,33 @@ vec3 racingPaint(vec3 c,vec3 p){
       w=.023;
       mask=inkBand(s,0.,w*1.5,aa)*smoothstep(.77,.85,x);
     }
-    vec3 tricolor=mix(green,white,smoothstep(-w*.5-aa,-w*.5+aa,s));
-    tricolor=mix(tricolor,red,smoothstep(w*.5-aa,w*.5+aa,s));
-    c=mix(c,tricolor,mask);
+    vec3 band=mix(green,white,smoothstep(-w*.5-aa,-w*.5+aa,s));
+    band=mix(band,green,smoothstep(w*.5-aa,w*.5+aa,s));
+    c=mix(c,band,mask);
+  }else{
+    // Truck art: a painted chain of flowers and diamonds down the middle
+    // and along the sills, edged with coloured tiles.
+    vec3 sky=vec3(.02,.33,.62);
+    bool side=x>.70;
+    vec2 q=side?vec2(z,rocker-.085):vec2(z,p.x);
+    float reach=side?.105:.235;
+    float inside=1.-smoothstep(reach-aa,reach+aa,abs(q.y));
+    inside*=side?smoothstep(.70,.75,x):1.;
+    float cell=side?.23:.47;
+    float n=floor(q.x/cell);
+    vec2 k=vec2(q.x-(n+.5)*cell,q.y)/reach;
+    float odd=mod(n,2.),r=length(k),e=aa/reach;
+    vec3 art=mix(red,green,odd);
+    float diamond=abs(k.x)+abs(k.y);
+    art=mix(art,brass,1.-smoothstep(.80-e,.80+e,diamond));
+    art=mix(art,mix(sky,red,odd),1.-smoothstep(.70-e,.70+e,diamond));
+    float petal=.36+.13*cos(atan(k.y,k.x)*8.);
+    art=mix(art,white,1.-smoothstep(petal-e,petal+e,r));
+    art=mix(art,brass,1.-smoothstep(.15-e,.15+e,r));
+    float edge=smoothstep(.80-e,.80+e,abs(k.y));
+    float tile=mod(floor(q.x/cell*6.),3.);
+    art=mix(art,tile<.5?brass:tile<1.5?white:sky,edge);
+    c=mix(c,art,inside);
   }
   return c;
 }

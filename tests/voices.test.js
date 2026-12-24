@@ -31,3 +31,14 @@ test('Engine and environment levels work separately',()=>{
   const full=render(3,1.5,null),quiet=render(3,1.5,{engine:0,ambient:1}),dry=render(3,1.5,{engine:1,ambient:0}),none=render(3,1.5,{engine:0,ambient:0})
   assert.ok(quiet.rms<full.rms&&dry.rms<=full.rms*1.1&&none.rms<full.rms*.2,JSON.stringify({full,quiet,dry,none}))
 })
+test('Every engine has a finite gear-change sound and keeps shifting through its gears',async()=>{
+  const {AcousticCues}=await import('../src/sonic-cues.js'),{setup}=await import('../src/chassis.js')
+  for(let i=0;i<lineup.length;i++){
+    const s=new Drive();s.trafficEnabled=false;s.select(i);s.reset(0);s.wetness=0
+    const p=new SonicState().sample(s,0),heard=[]
+    for(const delta of [1,-1])AcousticCues.prototype.shift.call({contact:(...a)=>heard.push(...a.slice(1)),rng:()=>.5},delta,p)
+    assert.ok(heard.length>10&&heard.every(Number.isFinite),lineup[i].name)
+    let top=1;for(let k=0;k<120*30;k++){s.tick({throttle:1,turn:s.pace(1/120).turn});top=Math.max(top,s.gear)}
+    assert.ok(top>=Math.min(3,setup[i].gears.length),lineup[i].name+' reached gear '+top)
+  }
+})

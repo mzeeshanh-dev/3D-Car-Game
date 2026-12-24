@@ -3,16 +3,16 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Frustum,Matrix4,MeshBasicMaterial,PerspectiveCamera,Vector3} from 'three'
 import {stoneBounds,stoneSupport,StoneView} from '../src/stone-view.js'
-import {Falesia,parseFalesia} from '../src/falesia.js'
-import {Pietra,parsePietra} from '../src/pietra.js'
-import {Argine,parseArgine} from '../src/argine.js'
+import {Rakaposhi,parseRakaposhi} from '../src/rakaposhi.js'
+import {Passu,parsePassu} from '../src/passu.js'
+import {Levee,parseLevee} from '../src/levee.js'
 import {roadPoint,heading,random,smooth} from '../src/route.js'
 
 function load(name,parse){
   const buf=readFileSync(new URL('../public/models/'+name+'.bin',import.meta.url))
   return parse(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength))
 }
-const rocks=load('falesia',parseFalesia),plants=load('argine',parseArgine),beds=load('pietra',parsePietra)
+const rocks=load('rakaposhi',parseRakaposhi),plants=load('levee',parseLevee),beds=load('passu',parsePassu)
 const all=[...rocks,...plants,...beds]
 const {sin,cos,abs,min,max}=Math
 
@@ -121,8 +121,8 @@ test('Cached selection survives close sweeps, slides, lens changes and temporal 
 
 test('Unchanged rows reuse both GPU streams and every coarse replacement bit matches the shared depth pass',()=>{
   const material=new MeshBasicMaterial()
-  const walls=new Falesia(rocks,material,material)
-  const banks=new Argine(plants,{}),patches=new Pietra(beds,material)
+  const walls=new Rakaposhi(rocks,material,material)
+  const banks=new Levee(plants,{}),patches=new Passu(beds,material)
   const sets=Array.from({length:11},()=>({count:6,
     instanceMatrix:{array:new Float32Array(16*6)},instanceColor:{array:new Float32Array(3*6)}}))
   const ground=new Float32Array(7*6*20),empty=new Float32Array()
@@ -191,7 +191,7 @@ test('Unchanged rows reuse both GPU streams and every coarse replacement bit mat
 
 
 test('The candidate halo stays complete through a chunk crossing and quality change',()=>{
-  const layer=new Argine(plants,{}),eye=new Vector3()
+  const layer=new Levee(plants,{}),eye=new Vector3()
   const chunks=new Map()
   for(let i=-1;i<4;i++){
     const data=new Float32Array(20*40)

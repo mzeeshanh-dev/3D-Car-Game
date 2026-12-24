@@ -41,7 +41,7 @@ const slots=[[0,0],[-.055,-.063],[-.055,.063],[0,-.063],[0,.063],[.055,-.063],[.
 const slot=gear=>slots[gear<0?6:gear]??slots[0]
 export function consoleTravel(s,index,out){
   const gear=s.gear||0,reverse=gear<0
-  const reversing=reverse&&s.reverseHold>.39
+  const reversing=reverse&&s.reverseHold>.2
   const gas=clamp(s.throttle||0,0,1),stop=clamp(s.brake||0,0,1)
   const pressed=s.wrecked?0:reverse?(reversing?stop:0):gas
   const brake=s.wrecked?.845:reverse?(reversing?0:max(.22,gas)):stop
@@ -181,7 +181,7 @@ function engravings(){
   const c=sheet(768*density,768*density)
   c.scale(density,density)
   const codes=[
-    'VERONA','6 S','FALCO  R','STRALE  82','AIRBAG','↔','◒','PIT',
+    'CABIN6','6 S','BAAZ  R','TEER  82','AIRBAG','↔','◒','PIT',
     'RS','TC','ABS','M','SPORT','+','–','◉',
     '≡','LIM','‹','›','SET','RES','◈','TEL',
     'SRC','OK','‹','›','−','+','◁','−',
@@ -295,7 +295,7 @@ function lamps(c,s,id,headlights){
   if(beam)headlamp(race?718:751,y)
   if(service)warning(race?779:804,y,code,red,54)
 }
-function corsaPlate(c,imperial,limit){
+function shaheenPlate(c,imperial,limit){
   c.fillStyle='#070809';c.fillRect(0,0,960,360)
   graduations(c,480,180,158,8,8,5,limit/8000,white)
   graduations(c,180,180,108,imperial?180:300,6,imperial?3:5,0,white)
@@ -305,14 +305,14 @@ function corsaPlate(c,imperial,limit){
   // of the tachometer. Both remain on axis at maximum steering lock.
   box(c,459,86,42,36,'#343b3c',10)
   box(c,459,85,42,35,'#0a0c0d',10)
-  label(c,'giri ×1000',480,269,15,steel,475)
+  label(c,'rpm ×1000',480,269,15,steel,475)
   label(c,speedUnit,480,233,22,'#d0d5d4',488)
   label(c,speedUnit,180,147,18,steel,493)
   label(c,'Load',180,249,17,steel,470)
   label(c,imperial?'Front °F':'Front °C',780,149,16,steel,480)
   label(c,imperial?'mi left':'km left',780,249,17,steel,470)
 }
-function corsa(c,s,v,g,leftDist,headlights){
+function shaheen(c,s,v,g,leftDist,headlights){
   const load=clamp(s.driveLoad??s.throttle??0,0,1)
   const hot=s.rpm>s.maxRPM*.92
   label(c,round(load*100)+'%',180,221,28,white,524,'center','',71)
@@ -387,7 +387,7 @@ function sectorRibbon(c,s){
   arc(c,x,y,6.6,0,TAU,red,0,true)
   arc(c,x,y,2.4,0,TAU,'#f9d1ac',0,true)
 }
-function falco(c,s,v,g,leftDist,imperial,headlights){
+function baaz(c,s,v,g,leftDist,imperial,headlights){
   const p=clamp(s.rpm/9000,0,1),hot=s.rpm/s.maxRPM>.927
   const stop=revStart+revSpan*p
   const tone=hot?red:white
@@ -406,12 +406,12 @@ function falco(c,s,v,g,leftDist,imperial,headlights){
   lamps(c,s,1,headlights)
 }
 const amber='#ead8b2'
-function stralePlate(c,imperial,limit){
+function teerPlate(c,imperial,limit){
   c.fillStyle='#0c0c0b';c.fillRect(0,0,960,360)
   graduations(c,329,180,137,imperial?180:300,imperial?9:10,5,0,amber,true)
   graduations(c,631,180,137,8,8,5,limit/8000,amber,true)
   label(c,imperial?'mph':'km/h',329,142,19,amber,481)
-  label(c,'giri ×1000',631,142,16.3,amber,466,'center','classic')
+  label(c,'rpm ×1000',631,142,16.3,amber,466,'center','classic')
   for(const [x,txt] of [[94,'Front'],[866,'Rear']]){
     graduations(c,x,180,71,imperial?1800:900,3,5,.76,amber,true,sideSweep)
     label(c,txt+(imperial?' °F':' °C'),x,208,15.5,amber,482,'center','',65)
@@ -425,7 +425,7 @@ function stralePlate(c,imperial,limit){
     box(c,x-width*.5,237,width,45,drum,1.3)
   }
 }
-function strale(c,s,v,g,headlights){
+function teer(c,s,v,g,headlights){
   label(c,v,329,260,45,'#f8eaca',589,'center','classic',76)
   label(c,g,631,260,45,'#f8eaca',589,'center','classic',36)
   lamps(c,s,2,headlights)
@@ -620,7 +620,7 @@ export function makeInstruments(atlas=null){
     const reset=previous!==id||units!==imperial||t<lastTime||Math.abs(lastD-s.d)>20
     if(reset){
       previous=id;units=imperial
-      ;[corsaPlate,trackPlate,stralePlate][id](base,imperial,s.maxRPM)
+      ;[shaheenPlate,trackPlate,teerPlate][id](base,imperial,s.maxRPM)
     }
     const beam=headlights>.12
     if(reset||t-lastTime>=.032||s.gear!==lastGear||beam!==lastBeam){
@@ -628,9 +628,9 @@ export function makeInstruments(atlas=null){
       const g=s.gear<0?'R':s.gear||'N'
       const remaining=max(0,LENGTH-s.d)*.001*distanceUnit(imperial)
       live.drawImage(base.canvas,0,0)
-      if(id===0)corsa(live,s,v,g,remaining,headlights)
-      else if(id===1)falco(live,s,v,g,remaining,imperial,headlights)
-      else strale(live,s,v,g,headlights)
+      if(id===0)shaheen(live,s,v,g,remaining,headlights)
+      else if(id===1)baaz(live,s,v,g,remaining,imperial,headlights)
+      else teer(live,s,v,g,headlights)
       dials.needsUpdate=true
       lastTime=t
       lastD=s.d

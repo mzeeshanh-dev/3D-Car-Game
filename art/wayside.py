@@ -232,7 +232,7 @@ def oak(species):
                 tree.card(pt,az,el,length2,length2*u(.88,1.38),cell,shade,u(-1.26,1.26),.58+.339*t+.075*i)
     for j in range(22):
         tree.card(root[-1],j*2.4,u(.34,1.51),u(1.55,2.52),u(1.67,2.84),kind,u(.77,1.19),u(-2,2))
-    return tree.to_blender(['Farnia','Maple','Birch'][species])
+    return tree.to_blender(['Oak','Maple','Birch'][species])
 def fir(skinny=False):
     tree=Builder(4 if skinny else 3)
     H=13.7 if skinny else 18.9
@@ -269,7 +269,7 @@ def fir(skinny=False):
     for j in range(6):
         tree.flare(root,a+j*tau/6+tree.buttress.uniform(-.191,.191),.142 if skinny else .269,4,0)
     rng.setstate(original)
-    return tree.to_blender('Cipresso' if skinny else 'Abete')
+    return tree.to_blender('Poplar' if skinny else 'Fir')
 def rock(i):
     # Jointed stone along the cut. Build groups of angular spalls around a
     # broad shared bed, each with a separate weathered edge and fault line.
@@ -419,7 +419,7 @@ if archive.exists():
     for i in range(5):
         n,k=struct.unpack_from('<II',previous,offset)
         if '--wood-only' in sys.argv:
-            # Trunk maintenance cannot invalidate the Rami attachment survey
+            # Trunk maintenance cannot invalidate the Boughs attachment survey
             # or change a leaf, including its material, normal and wind mask.
             assert (n,k)==struct.unpack_from('<II',chunks[i],0)
             old=np.frombuffer(previous,'<f4',count=12*n,offset=offset+8).reshape(n,12)
@@ -443,4 +443,4 @@ for area in bpy.context.screen.areas:
         v.shading.color_type='TEXTURE'
         v.overlay.show_overlays=False
 bpy.ops.file.pack_all()
-bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art'/'Passo.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art'/'Karakoram.blend'),compress=True)

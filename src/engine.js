@@ -51,7 +51,7 @@ export class MotorSynth{
     const pole=hz=>1-Math.exp(-2*Math.PI*hz/sampleRate)
     this.pDC=pole(25)
     this.pBlend=pole(8.1)
-    this.pGlass=[pole(916),pole(1132),pole(1240),pole(980),pole(1190)]
+    this.pGlass=[pole(916),pole(1132),pole(1240),pole(980),pole(1190),pole(1020),pole(1510),pole(1360),pole(1240)]
     const k=Math.tan(Math.PI*Math.min(.39,7810/sampleRate))
     const norm=1/(1+k/.674+k*k)
     this.lp0=k*k*norm
@@ -180,8 +180,8 @@ export class MotorSynth{
 export const motorWorklet='const Power='+PowerUnit.toString()+';\nconst Surface='+RoadNoise.toString()+
   ';\nconst Traffic='+Opponents.toString()+';\nconst Weather='+RainSynth.toString()+
   ';\nconst Field='+Ambience.toString()+';\nconst Synth='+MotorSynth.toString()+';\n'+
-  'class Verona extends AudioWorkletProcessor{'+
+  'class Cabin6 extends AudioWorkletProcessor{'+
     'constructor(options){super();this.synth=new Synth(sampleRate,options.processorOptions.bank,Power,Surface,Traffic,Weather,Field);'+
     'this.port.onmessage=e=>this.synth.set(e.data)}'+
     'process(inputs,outputs){const stereo=outputs[0];this.synth.process(stereo[0],stereo[1]||stereo[0]);return true}'+
-  '}registerProcessor("verona",Verona);'
+  '}registerProcessor("cabin6",Cabin6);'
